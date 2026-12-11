@@ -1,17 +1,41 @@
 # Neural Efficiency Frontier
 
-A from-scratch ML-systems lab: train one Fashion-MNIST network, convert frozen copies, and measure which conversions keep quality while changing inference cost.
+This lab trains a small neural network from scratch, converts frozen copies of it, and measures which conversions keep the network's behavior while changing what inference costs.
 
-This GitHub repository is built in staged pull requests that match the lab's build order:
+The question for version 1 is narrow. Given one multilayer perceptron trained on Fashion-MNIST, which of a fixed set of conversions still reaches 99% of that network's test accuracy, and which of those is fastest in NumPy on CPU?
 
-1. Scaffold and a single neuron
-2. Forward pass, loss, and local gradients
-3. Training and the frozen baseline
-4. PyTorch float64 parity
-5. INT8, structured pruning, and low-rank conversions
-6. Timing protocol, Pareto frontier, and quality-floor choice
-7. Layer sensitivity
-8. NumPy versus PyTorch runtime comparison
-9. Review web app
+Three results stay labeled separately:
 
-Python package lives under `src/nef/`. Derivations are in `docs/learning/`. Measured reports are in `docs/report/`.
+- **Theoretical efficiency** is parameter count, stored bytes, and the FLOPs of the matrix multiplies.
+- **Practical efficiency** is measured latency and throughput on a stated runtime. Version 1's runtime is NumPy on CPU. A smaller matrix is not treated as a faster program.
+- **Model quality** is test accuracy and agreement with the frozen baseline's predictions. The quality floor is relative to that baseline.
+
+Version 1 uses published conversions: INT8 weights, structured pruning, and low-rank factorization. It does not implement comparison-based compute.
+
+## What is implemented
+
+Module 1.1 only. One neuron computes a pre-activation \(z = w \cdot x + b\), and ReLU maps that scalar to an output. The derivation is in [docs/learning/01-neuron.md](docs/learning/01-neuron.md). Training, conversion, and benchmarking are later slices. The package directories for them exist so those slices have a place to land; they do not contain algorithms yet.
+
+```text
+src/nef/nn/         network primitives, starting with one neuron
+src/nef/data/       Fashion-MNIST, when training starts
+src/nef/convert/    INT8, structured pruning, low-rank
+src/nef/bench/      one measurement protocol for every config
+src/nef/frontier/   Pareto plot and the quality-floor choice
+docs/learning/      derivations, one file per module
+docs/report/        the version-1 writeup, after a real run
+experiments/runs/   gitignored outputs
+```
+
+## Run the tests
+
+Python 3.11 or newer.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+```
+
+PyTorch and Matplotlib are optional extras (`parity`, `plot`). The neuron tests need NumPy and pytest only.
