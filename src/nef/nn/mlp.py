@@ -39,6 +39,7 @@ class MLPParameters:
 
     weights: tuple[Array, ...]
     biases: tuple[Array, ...]
+    activations: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if len(self.weights) == 0:
@@ -67,6 +68,18 @@ class MLPParameters:
             biases.append(bias)
         object.__setattr__(self, "weights", tuple(weights))
         object.__setattr__(self, "biases", tuple(biases))
+        if len(self.activations) == 0:
+            object.__setattr__(self, "activations", ())
+        else:
+            activations = tuple(self.activations)
+            if len(activations) != len(weights):
+                raise ValueError(
+                    f"got {len(activations)} activations for {len(weights)} layers"
+                )
+            unknown = [name for name in activations if name not in {"relu", "identity"}]
+            if unknown:
+                raise ValueError(f"activations must be 'relu' or 'identity', got {unknown}")
+            object.__setattr__(self, "activations", activations)
 
 
 @dataclass(frozen=True)
@@ -121,9 +134,38 @@ def initialize_mlp(seed: int) -> MLPParameters:
     return initialize_parameters(layer_sizes(), seed)
 
 
+def layer_activations(params: MLPParameters) -> tuple[str, ...]:
+    """Return ``relu`` or ``identity`` for every layer.
+
+    An empty ``activations`` field means the original MLP rule: ReLU after
+    every layer except the last. The last layer's output is the logits.
+    Low-rank factors set the field explicitly, because the thin map that
+    produces the rank has no ReLU of its own.
+    """
+    if params.activations:
+        return params.activations
+    last = len(params.weights) - 1
+    return tuple("identity" if index == last else "relu" for index in range(last + 1))
+
+
 def count_parameters(params: MLPParameters) -> int:
     """Return the number of stored weights and biases."""
     return sum(array.size for array in params.weights) + sum(array.size for array in params.biases)
+
+
+def parameter_bytes(params: MLPParameters) -> int:
+    """Return the bytes occupied by the float64 weights and biases."""
+    return sum(array.nbytes for array in params.weights) + sum(array.nbytes for array in params.biases)
+
+
+def dominant_flops(params: MLPParameters) -> int:
+    """Return multiply-add FLOPs for one example.
+
+    A product of shape ``(out, in)`` costs ``2 * out * in`` FLOPs. Bias adds
+    are not counted. This is a theoretical count of the matmuls that actually
+    run, including the two thin factors of a low-rank layer.
+    """
+    return sum(2 * weight.shape[0] * weight.shape[1] for weight in params.weights)
 
 
 def forward(x: Array, params: MLPParameters) -> ForwardResult:
@@ -152,13 +194,17 @@ def forward(x: Array, params: MLPParameters) -> ForwardResult:
     pre_activations: list[Array] = []
     hidden_activations: list[Array] = []
     last_layer = len(params.weights) - 1
+    activations = layer_activations(params)
     for layer_index, (weight, bias) in enumerate(zip(params.weights, params.biases)):
         pre_activation = linear(current, weight, bias)
         pre_activations.append(pre_activation)
-        if layer_index < last_layer:
+        if activations[layer_index] == "relu":
             current = np.asarray(relu(pre_activation), dtype=np.float64)
+        else:
+            current = pre_activation
+        if layer_index < last_layer:
             hidden_activations.append(current)
-    logits = pre_activations[-1]
+    logits = current
     return ForwardResult(
         probabilities=softmax(logits),
         logits=logits,

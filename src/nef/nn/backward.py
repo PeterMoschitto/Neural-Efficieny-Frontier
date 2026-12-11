@@ -15,7 +15,7 @@ import numpy as np
 from nef.nn.activations import relu_grad
 from nef.nn.linear import linear_backward
 from nef.nn.loss import mean_cross_entropy_from_logits, softmax_cross_entropy_backward
-from nef.nn.mlp import MLPParameters, forward
+from nef.nn.mlp import MLPParameters, forward, layer_activations
 
 Array = np.ndarray
 
@@ -61,6 +61,7 @@ def backward(x: Array, labels: Array, params: MLPParameters) -> tuple[float, Par
     upstream = softmax_cross_entropy_backward(result.logits, labels)
     inputs = np.asarray(x, dtype=np.float64)
     n_layers = len(params.weights)
+    activations = layer_activations(params)
     grad_weights: list[Array] = [np.empty(0) for _ in range(n_layers)]
     grad_biases: list[Array] = [np.empty(0) for _ in range(n_layers)]
 
@@ -75,6 +76,9 @@ def backward(x: Array, labels: Array, params: MLPParameters) -> tuple[float, Par
         grad_weights[layer] = grad_w
         grad_biases[layer] = grad_b
         if layer > 0:
-            upstream = grad_input * relu_grad(result.pre_activations[layer - 1])
+            if activations[layer - 1] == "relu":
+                upstream = grad_input * relu_grad(result.pre_activations[layer - 1])
+            else:
+                upstream = grad_input
 
     return loss, ParameterGradients(tuple(grad_weights), tuple(grad_biases))

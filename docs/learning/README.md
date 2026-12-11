@@ -15,5 +15,6 @@ Each module is a derivation, the code that follows it, and a test that fails if 
 | 1.9 | [Gradient descent and Adam](09-optimizers.md) | written |
 | 1.10 | [Train and freeze the checkpoint](10-training.md) | written |
 | — | [PyTorch parity](11-pytorch.md) | written |
+| — | [Conversion](12-conversion.md) | written |
 
-Modules 1.1 through 1.10 are implemented, and a float64 PyTorch copy reproduces the seed-0 test accuracy of 0.8827. The next slice is conversion: INT8, structured pruning, and low-rank factorization.
+Modules 1.1 through 1.10 are implemented. A float64 PyTorch copy reproduces the seed-0 test accuracy of 0.8827. INT8, structured pruning, and low-rank factorization have been run on that checkpoint. The next slice is the shared timing protocol, the Pareto plot, and the quality-floor choice.
