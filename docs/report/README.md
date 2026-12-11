@@ -5,3 +5,5 @@
 A fresh run also writes `experiments/runs/frontier/`, which is gitignored. The committed note is the run that produced these two files.
 
 [Layer sensitivity](layer-sensitivity.md) is the one-layer measurement. It does not replace the version-1 note. Its specification is [docs/specs/layer-sensitivity.md](../specs/layer-sensitivity.md).
+
+[PyTorch runtime](pytorch-runtime.md) times the version-1 grid under NumPy and PyTorch in one process. Its specification is [docs/specs/pytorch-runtime.md](../specs/pytorch-runtime.md).

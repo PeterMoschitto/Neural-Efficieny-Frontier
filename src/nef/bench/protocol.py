@@ -130,10 +130,10 @@ def measure(
             f"the test set has {test_images.shape[0]} rows and the timed batch wants {batch_size}"
         )
     predict = predict_configuration(config)
-    loss, accuracy = _loss_and_accuracy(predict, test_images, test_labels)
+    loss, accuracy = loss_and_accuracy_of(predict, test_images, test_labels)
     agreement = agreement_of(predict, baseline, test_images)
     timed = np.ascontiguousarray(test_images[:batch_size])
-    with _one_blas_thread():
+    with one_blas_thread():
         for _iteration in range(warmup):
             predict(timed)
         times = []
@@ -141,7 +141,7 @@ def measure(
             started = time.perf_counter()
             predict(timed)
             times.append(time.perf_counter() - started)
-        threads = _blas_thread_description()
+        threads = blas_thread_description()
     median, tail, throughput = summarize_latencies(times, batch_size)
     return Measurement(
         name=config.name,
@@ -174,7 +174,8 @@ def machine_description() -> str:
     )
 
 
-def _loss_and_accuracy(predict: Predict, images: Array, labels: Array) -> tuple[float, float]:
+def loss_and_accuracy_of(predict: Predict, images: Array, labels: Array) -> tuple[float, float]:
+    """Mean cross-entropy and accuracy for every row, using an arbitrary predict function."""
     total_loss = 0.0
     correct = 0
     for start in range(0, images.shape[0], 512):
@@ -198,7 +199,8 @@ def agreement_of(predict: Predict, baseline: Predict, images: Array) -> float:
     return matched / images.shape[0]
 
 
-def _one_blas_thread():
+def one_blas_thread():
+    """Limit threaded BLAS pools to one worker when threadpoolctl is installed."""
     try:
         from threadpoolctl import threadpool_limits
     except ImportError:
@@ -206,7 +208,8 @@ def _one_blas_thread():
     return threadpool_limits(limits=1)
 
 
-def _blas_thread_description() -> str:
+def blas_thread_description() -> str:
+    """Describe the BLAS thread pools visible to threadpoolctl."""
     try:
         from threadpoolctl import threadpool_info
     except ImportError:

@@ -60,6 +60,15 @@ python -m nef.sensitivity --quality-floor 0.99 --publish docs/report
 
 This changes one layer at a time. Hidden 128 and hidden 64 are pruned at 10%, 20%, and 30%. All three layers are factored at half rank and quarter rank. Each conversion is also reported after the same 400 recovery steps. The classifier is not pruned. The command re-scores the checkpoint and stops if that accuracy is not 0.8827 within 0.0001. Labels are high, medium, or low from the floor. The measured note is [docs/report/layer-sensitivity.md](docs/report/layer-sensitivity.md).
 
+## Time the same grid under PyTorch
+
+```bash
+pip install -e ".[parity]"
+python -m nef.runtime --quality-floor 0.99 --publish docs/report
+```
+
+This reuses the version-1 conversion grid. For each configuration it scores and times NumPy, then PyTorch, on CPU, float64, one thread. Accuracy must match within 1e-12. Each runtime picks the fastest row above the floor. The measured note is [docs/report/pytorch-runtime.md](docs/report/pytorch-runtime.md).
+
 ## Check the baseline against PyTorch
 
 ```bash
