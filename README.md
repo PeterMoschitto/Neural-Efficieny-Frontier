@@ -14,7 +14,7 @@ Version 1 uses published conversions: INT8 weights, structured pruning, and low-
 
 ## What is implemented
 
-Modules 1.1 through 1.10, plus a PyTorch witness. The network trains from scratch on Fashion-MNIST: backprop through every layer, minibatch SGD, Adam, and a frozen checkpoint. The seed-0 run restored epoch 11 and reached test accuracy 0.8827. That accuracy is the quality baseline, not a speed measurement. A float64 PyTorch copy, started from the same weights and the same minibatches, produces the same test accuracy, and on one shared batch its gradients differ from NumPy by about \(10^{-16}\). The derivations and the epoch table are in [docs/learning](docs/learning/README.md). Conversion and benchmarking are still empty packages.
+Modules 1.1 through 1.10, plus a PyTorch witness. The network trains from scratch on Fashion-MNIST: backprop through every layer, minibatch SGD, Adam, and a frozen checkpoint. The seed-0 run restored epoch 11 and reached test accuracy 0.8827. That accuracy is the quality baseline, not a speed measurement. A float64 PyTorch copy, started from the same weights and the same minibatches, produces the same test accuracy, and on one shared batch its gradients differ from NumPy by about \(10^{-16}\). The derivations, the epoch table, and the conversion results are in [docs/learning](docs/learning/README.md). On this fixed grid, INT8 keeps test accuracy at 0.8825 and stores the weights in about one eighth of the bytes, without changing the FLOP count. Pruning by 30% and then taking 400 Adam steps is the smallest FLOP count that still holds 99% of the baseline accuracy. Half-rank factorization cuts more FLOPs and, with the same 400 steps, does not clear that floor. Benchmarking latency is still ahead.
 
 ```text
 src/nef/nn/         network primitives, starting with one neuron
@@ -34,6 +34,14 @@ python -m nef.train
 ```
 
 The command downloads Fashion-MNIST into `data/` and writes `experiments/runs/fashion-mnist-baseline.npz`. Both paths are gitignored. The run uses seed 0, Adam at learning rate `0.001`, batches of 128, and a 5,000-image validation holdout. Test images are scored once, after the best validation weights are restored.
+
+## Convert the baseline
+
+```bash
+python -m nef.convert
+```
+
+This reads the frozen checkpoint and prints one row per configuration: INT8, structured pruning at 10/20/30%, low-rank at half and quarter, the 400-step recovery rows, and a few combinations. The test set is scored after those choices are fixed.
 
 ## Check the baseline against PyTorch
 
