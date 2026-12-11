@@ -33,6 +33,12 @@ def test_factoring_drops_the_matmul_flop_count_when_the_rank_shrinks():
     assert dominant_flops(factored) < dominant_flops(params)
 
 
+def test_a_non_positive_fraction_is_rejected():
+    params = MLPParameters((np.eye(2),), (np.zeros(2),))
+    with pytest.raises(ValueError, match="fraction"):
+        low_rank(params, fraction=0.0)
+
+
 def test_full_fraction_leaves_the_layer_dense():
     params = MLPParameters((np.eye(3),), (np.zeros(3),))
     assert len(low_rank(params, fraction=1.0).weights) == 1

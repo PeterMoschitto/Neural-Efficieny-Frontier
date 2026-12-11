@@ -44,4 +44,4 @@ Low-rank at half the smaller dimension cuts FLOPs further, to 129764, and the mo
 
 Stacking them behaves the same way. INT8 applied after a recovered 20% prune keeps that row's accuracy and stores it in 89268 bytes. INT8 applied after recovered half-rank keeps the half-rank accuracy, including its miss of the floor. Prune 20% followed by half-rank, then 400 steps, ends at 0.8429.
 
-Nothing here is a latency. A smaller FLOP count or a smaller file can still be a slower NumPy program. That measurement is the next slice: one timing protocol, the Pareto plot, and the choice of the fastest configuration that stays above the floor.
+Nothing in this table is a latency. A smaller FLOP count or a smaller file can still be a slower NumPy program. The timing protocol, the Pareto plot, and the quality-floor choice are in [Benchmark](13-benchmark.md).

@@ -8,6 +8,14 @@ from nef.nn.metrics import loss_and_accuracy
 from nef.nn.mlp import initialize_parameters
 
 
+def test_recovery_rejects_zero_steps():
+    params = initialize_parameters((3, 2), seed=0)
+    images = np.zeros((4, 3))
+    labels = np.zeros(4, dtype=np.int64)
+    with pytest.raises(ValueError, match="steps"):
+        recover(params, images, labels, steps=0)
+
+
 def test_recovery_lowers_the_loss_without_editing_the_starting_weights():
     rng = np.random.default_rng(0)
     images = rng.normal(size=(24, 5))
