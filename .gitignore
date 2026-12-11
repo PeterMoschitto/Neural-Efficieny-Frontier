@@ -8,3 +8,5 @@ build/
 data/*.gz
 data/*.ubyte
 experiments/runs/
+web/node_modules/
+web/dist/
