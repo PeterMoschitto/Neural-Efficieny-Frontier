@@ -28,8 +28,8 @@ def relu_grad(z: Array) -> Array:
     """Return d(relu)/dz, elementwise.
 
     The derivative is 1 where z is positive and 0 where z is negative. At
-    exactly 0 the subgradient is defined to be 0. This is a local factor for
-    the chain rule. Wiring it through the whole network is module 1.8.
+    exactly 0 the subgradient is defined to be 0. ``backward`` multiplies the
+    upstream gradient by this factor on every hidden layer.
     """
     value = np.asarray(z, dtype=np.float64)
     if value.ndim == 0:

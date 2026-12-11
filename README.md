@@ -14,7 +14,7 @@ Version 1 uses published conversions: INT8 weights, structured pruning, and low-
 
 ## What is implemented
 
-Modules 1.1 through 1.7. One neuron, a linear layer \(Y = X W^{\mathsf T} + b\), the 784→128→64→10 Fashion-MNIST MLP, ReLU, a stable softmax, mean cross-entropy, and the local gradients of one linear layer, of ReLU, and of softmax cross-entropy. The derivations are in [docs/learning](docs/learning/README.md). The parameters are not trained yet, and no image has been loaded. Conversion and benchmarking are still empty packages.
+Modules 1.1 through 1.10. The network trains from scratch on Fashion-MNIST: backprop through every layer, minibatch SGD, Adam, and a frozen checkpoint. The seed-0 run restored epoch 11 and reached test accuracy 0.8827. That number is the quality baseline. It is not a speed measurement. The derivations and the epoch table are in [docs/learning](docs/learning/README.md). Conversion and benchmarking are still empty packages.
 
 ```text
 src/nef/nn/         network primitives, starting with one neuron
@@ -26,6 +26,14 @@ docs/learning/      derivations, one file per module
 docs/report/        the version-1 writeup, after a real run
 experiments/runs/   gitignored outputs
 ```
+
+## Train the baseline
+
+```bash
+python -m nef.train
+```
+
+The command downloads Fashion-MNIST into `data/` and writes `experiments/runs/fashion-mnist-baseline.npz`. Both paths are gitignored. The run uses seed 0, Adam at learning rate `0.001`, batches of 128, and a 5,000-image validation holdout. Test images are scored once, after the best validation weights are restored.
 
 ## Run the tests
 
