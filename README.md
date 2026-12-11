@@ -12,6 +12,22 @@ Three results stay labeled separately:
 
 Version 1 uses published conversions: INT8 weights, structured pruning, and low-rank factorization. It does not implement comparison-based compute.
 
+## Staged pull requests
+
+This repository was landed in the same order as the lab build:
+
+1. [#1](https://github.com/PeterMoschitto/Neural-Efficieny-Frontier/pull/1) Scaffold and a single neuron
+2. [#2](https://github.com/PeterMoschitto/Neural-Efficieny-Frontier/pull/2) Forward pass, loss, and local gradients
+3. [#3](https://github.com/PeterMoschitto/Neural-Efficieny-Frontier/pull/3) Training and the frozen baseline
+4. [#4](https://github.com/PeterMoschitto/Neural-Efficieny-Frontier/pull/4) PyTorch float64 parity
+5. [#5](https://github.com/PeterMoschitto/Neural-Efficieny-Frontier/pull/5) INT8, structured pruning, and low-rank conversions
+6. [#6](https://github.com/PeterMoschitto/Neural-Efficieny-Frontier/pull/6) Timing protocol, Pareto frontier, and quality-floor choice
+7. [#7](https://github.com/PeterMoschitto/Neural-Efficieny-Frontier/pull/7) Layer sensitivity
+8. [#8](https://github.com/PeterMoschitto/Neural-Efficieny-Frontier/pull/8) NumPy versus PyTorch runtime comparison
+9. [#9](https://github.com/PeterMoschitto/Neural-Efficieny-Frontier/pull/9) Review web app
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the branching and review pattern.
+
 ## What is implemented
 
 Modules 1.1 through 1.10, plus a PyTorch witness. The network trains from scratch on Fashion-MNIST: backprop through every layer, minibatch SGD, Adam, and a frozen checkpoint. The seed-0 run restored epoch 11 and reached test accuracy 0.8827. That accuracy is the quality baseline, not a speed measurement. A float64 PyTorch copy, started from the same weights and the same minibatches, produces the same test accuracy, and on one shared batch its gradients differ from NumPy by about \(10^{-16}\). The derivations, the epoch table, and the conversion results are in [docs/learning](docs/learning/README.md). On this fixed grid, INT8 keeps test accuracy at 0.8825 and stores the weights in about one eighth of the bytes, without changing the FLOP count. Timed on one OpenBLAS thread, that smaller file was slower than the float baseline when the scale was applied after the product, and within 5% of the baseline when the weights were expanded back to float first. Pruning by 30% and then taking 400 Adam steps is the smallest FLOP count that still holds 99% of the baseline accuracy, and on this run it was also the fastest configuration that cleared the floor: 342569.4 examples per second against the baseline's 260309.4, at test accuracy 0.8819. Half-rank factorization cuts more FLOPs and, with the same 400 steps, does not clear that floor. The table and the plot are in [docs/report/v1-fashion-mnist.md](docs/report/v1-fashion-mnist.md).
