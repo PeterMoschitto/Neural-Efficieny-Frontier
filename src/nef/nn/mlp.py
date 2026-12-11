@@ -85,20 +85,24 @@ class ForwardResult:
     hidden_activations: tuple[Array, ...]
 
 
-def initialize_mlp(seed: int) -> MLPParameters:
-    """Create the Fashion-MNIST network with a deterministic seed.
+def initialize_parameters(sizes: tuple[int, ...], seed: int) -> MLPParameters:
+    """Create a stack of linear layers with a deterministic seed.
 
-    Hidden weights use He initialization: each entry is drawn from a normal
-    distribution with variance ``2 / fan_in``. ReLU zeroes every negative
-    pre-activation, and that extra factor of 2 keeps the variance of the
-    remaining activations from shrinking layer by layer.
+    ``sizes`` includes the input width and the output width, for example
+    ``(784, 128, 64, 10)``. Hidden weights use He initialization: each entry
+    is drawn from a normal distribution with variance ``2 / fan_in``. ReLU
+    zeroes every negative pre-activation, and that extra factor of 2 keeps
+    the variance of the remaining activations from shrinking layer by layer.
 
     The last layer is read by softmax rather than by ReLU, so its weights use
     Xavier initialization: variance ``2 / (fan_in + fan_out)``. Biases start
     at zero.
     """
+    if len(sizes) < 2:
+        raise ValueError(f"sizes must include an input and an output width, got {sizes}")
+    if any(size <= 0 for size in sizes):
+        raise ValueError(f"sizes must be positive, got {sizes}")
     rng = np.random.default_rng(seed)
-    sizes = layer_sizes()
     weights: list[Array] = []
     biases: list[Array] = []
     last_layer = len(sizes) - 2
@@ -110,6 +114,11 @@ def initialize_mlp(seed: int) -> MLPParameters:
         weights.append(rng.normal(0.0, std, size=(fan_out, fan_in)))
         biases.append(np.zeros(fan_out, dtype=np.float64))
     return MLPParameters(tuple(weights), tuple(biases))
+
+
+def initialize_mlp(seed: int) -> MLPParameters:
+    """Create the Fashion-MNIST network, 784 → 128 → 64 → 10."""
+    return initialize_parameters(layer_sizes(), seed)
 
 
 def count_parameters(params: MLPParameters) -> int:

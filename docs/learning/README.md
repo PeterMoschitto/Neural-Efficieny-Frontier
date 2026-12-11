@@ -11,8 +11,8 @@ Each module is a derivation, the code that follows it, and a test that fails if 
 | 1.5 | [Forward propagation](05-forward.md) | written |
 | 1.6 | [Loss](06-loss.md) | written |
 | 1.7 | [Gradients and the chain rule](07-chain-rule.md) | written |
-| 1.8 | Backpropagation | next |
-| 1.9 | Gradient descent and Adam | |
-| 1.10 | Train and freeze the checkpoint | |
+| 1.8 | [Backpropagation](08-backprop.md) | written |
+| 1.9 | [Gradient descent and Adam](09-optimizers.md) | written |
+| 1.10 | [Train and freeze the checkpoint](10-training.md) | written |
 
-Modules 1.2 through 1.7 are implemented. The next slice walks the chain rule through the whole network, then trains it.
+Modules 1.1 through 1.10 are implemented. The seed-0 baseline test accuracy is 0.8827. The next slice is a PyTorch copy of the same network, used as a check on this one.
