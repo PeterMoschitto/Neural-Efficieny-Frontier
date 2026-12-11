@@ -260,15 +260,33 @@ def load_checkpoint(path: Path | str) -> TrainedModel:
         )
 
 
+def minibatch_indices(
+    count: int, batch_size: int, rng: np.random.Generator
+) -> tuple[np.ndarray, ...]:
+    """Return one shuffled epoch of index batches.
+
+    The generator advances once, through a single permutation. A second
+    generator created with the same seed produces the same batches. The
+    PyTorch parity run uses this function so both trainers see the same order.
+    """
+    if count <= 0:
+        raise ValueError(f"count must be positive, got {count}")
+    if batch_size <= 0:
+        raise ValueError(f"batch_size must be positive, got {batch_size}")
+    order = rng.permutation(count)
+    return tuple(order[start : start + batch_size] for start in range(0, count, batch_size))
+
+
 def _run_epoch(x, y, params, optimizer, batch_size: int, rng: np.random.Generator):
-    order = rng.permutation(x.shape[0])
+    batches = minibatch_indices(x.shape[0], batch_size, rng)
     total_loss = 0.0
-    for start in range(0, order.size, batch_size):
-        batch = order[start : start + batch_size]
+    seen = 0
+    for batch in batches:
         loss, grads = backward(x[batch], y[batch], params)
         params = optimizer.step(params, grads)
         total_loss += loss * batch.size
-    return params, total_loss / order.size
+        seen += batch.size
+    return params, total_loss / seen
 
 
 def main(argv: list[str] | None = None) -> None:

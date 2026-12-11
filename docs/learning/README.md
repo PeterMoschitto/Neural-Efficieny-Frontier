@@ -14,5 +14,6 @@ Each module is a derivation, the code that follows it, and a test that fails if 
 | 1.8 | [Backpropagation](08-backprop.md) | written |
 | 1.9 | [Gradient descent and Adam](09-optimizers.md) | written |
 | 1.10 | [Train and freeze the checkpoint](10-training.md) | written |
+| — | [PyTorch parity](11-pytorch.md) | written |
 
-Modules 1.1 through 1.10 are implemented. The seed-0 baseline test accuracy is 0.8827. The next slice is a PyTorch copy of the same network, used as a check on this one.
+Modules 1.1 through 1.10 are implemented, and a float64 PyTorch copy reproduces the seed-0 test accuracy of 0.8827. The next slice is conversion: INT8, structured pruning, and low-rank factorization.
