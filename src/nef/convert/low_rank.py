@@ -23,16 +23,33 @@ from nef.nn.mlp import MLPParameters, layer_activations
 Array = np.ndarray
 
 
-def low_rank(params: MLPParameters, fraction: float) -> MLPParameters:
-    """Factor every layer whose rank actually shrinks. ``params`` is not modified."""
+def low_rank(
+    params: MLPParameters,
+    fraction: float,
+    *,
+    layer: int | None = None,
+) -> MLPParameters:
+    """Factor every chosen layer whose rank actually shrinks. ``params`` is not modified.
+
+    ``layer=None`` considers every layer, which is the version-1 grid. An index
+    factors only that matrix and copies the others unchanged.
+    """
     if not 0.0 < fraction <= 1.0:
         raise ValueError(f"fraction must lie in (0, 1], got {fraction}")
+    source = layer_activations(params)
+    if layer is not None and (layer < 0 or layer >= len(source)):
+        raise ValueError(f"layer must be in 0..{len(source) - 1}, got {layer}")
     weights = []
     biases = []
     activations = []
-    for weight, bias, activation in zip(
-        params.weights, params.biases, layer_activations(params)
+    for index, (weight, bias, activation) in enumerate(
+        zip(params.weights, params.biases, source)
     ):
+        if layer is not None and index != layer:
+            weights.append(np.array(weight, copy=True))
+            biases.append(np.array(bias, copy=True))
+            activations.append(activation)
+            continue
         factors = _factor(weight, bias, activation, fraction)
         for factor_weight, factor_bias, factor_activation in factors:
             weights.append(factor_weight)

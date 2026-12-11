@@ -52,6 +52,14 @@ python -m nef.bench --quality-floor 0.99 --objective throughput --publish docs/r
 
 Accuracy and agreement use the full test set. Latency uses one batch of 64 images, after discarded warmup, with BLAS pinned to one thread when the runtime allows it. The command writes `experiments/runs/frontier/` and, with `--publish`, refreshes `docs/report/v1-fashion-mnist.md` and `docs/report/frontier.png`. The choice is the highest throughput among rows at or above 99% of the baseline accuracy. The floor is not lowered when none qualify.
 
+## See which layer can be shrunk
+
+```bash
+python -m nef.sensitivity --quality-floor 0.99 --publish docs/report
+```
+
+This changes one layer at a time. Hidden 128 and hidden 64 are pruned at 10%, 20%, and 30%. All three layers are factored at half rank and quarter rank. Each conversion is also reported after the same 400 recovery steps. The classifier is not pruned. The command re-scores the checkpoint and stops if that accuracy is not 0.8827 within 0.0001. Labels are high, medium, or low from the floor. The measured note is [docs/report/layer-sensitivity.md](docs/report/layer-sensitivity.md).
+
 ## Check the baseline against PyTorch
 
 ```bash

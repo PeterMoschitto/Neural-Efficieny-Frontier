@@ -19,14 +19,27 @@ from nef.nn.mlp import MLPParameters, layer_activations
 Array = np.ndarray
 
 
-def structured_prune(params: MLPParameters, fraction: float) -> MLPParameters:
-    """Return a smaller network. ``params`` is not modified."""
+def structured_prune(
+    params: MLPParameters,
+    fraction: float,
+    *,
+    layer: int | None = None,
+) -> MLPParameters:
+    """Return a smaller network. ``params`` is not modified.
+
+    ``layer=None`` prunes every ReLU layer, which is the version-1 grid.
+    An index prunes only that layer. The last layer is the classifier and
+    always raises: its rows are the classes.
+    """
     if not 0.0 <= fraction < 1.0:
         raise ValueError(f"fraction must lie in [0, 1), got {fraction}")
     activations = layer_activations(params)
+    _check_prune_layer(layer, activations)
     keep: dict[int, Array] = {}
     for index, activation in enumerate(activations[:-1]):
         if activation != "relu":
+            continue
+        if layer is not None and index != layer:
             continue
         outgoing = params.weights[index + 1]
         scores = np.linalg.norm(outgoing, axis=0)
@@ -40,6 +53,18 @@ def structured_prune(params: MLPParameters, fraction: float) -> MLPParameters:
         weights.append(np.array(weight[rows][:, columns], copy=True))
         biases.append(np.array(bias[rows], copy=True))
     return MLPParameters(tuple(weights), tuple(biases), activations=params.activations)
+
+
+def _check_prune_layer(layer: int | None, activations: tuple[str, ...]) -> None:
+    if layer is None:
+        return
+    last = len(activations) - 1
+    if layer < 0 or layer > last:
+        raise ValueError(f"layer must be in 0..{last}, got {layer}")
+    if layer == last:
+        raise ValueError("the classifier is not pruned; its outputs are the classes")
+    if activations[layer] != "relu":
+        raise ValueError(f"layer {layer} is not a ReLU layer")
 
 
 def _units_to_keep(scores: Array, fraction: float) -> Array:
