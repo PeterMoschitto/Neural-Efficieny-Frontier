@@ -5,14 +5,14 @@ Each module is a derivation, the code that follows it, and a test that fails if 
 | Module | Topic | Status |
 | --- | --- | --- |
 | 1.1 | [One neuron](01-neuron.md) | written |
-| 1.2 | Weights, biases, vectors, and matrices | next |
-| 1.3 | This MLP architecture | |
-| 1.4 | Activation functions | |
-| 1.5 | Forward propagation | |
-| 1.6 | Loss | |
-| 1.7 | Gradients and the chain rule | |
-| 1.8 | Backpropagation | |
+| 1.2 | [Weights as matrices](02-matrices.md) | written |
+| 1.3 | [This MLP architecture](03-architecture.md) | written |
+| 1.4 | [Activation functions](04-activations.md) | written |
+| 1.5 | [Forward propagation](05-forward.md) | written |
+| 1.6 | [Loss](06-loss.md) | written |
+| 1.7 | [Gradients and the chain rule](07-chain-rule.md) | written |
+| 1.8 | Backpropagation | next |
 | 1.9 | Gradient descent and Adam | |
 | 1.10 | Train and freeze the checkpoint | |
 
-Modules 1.2 through 1.7 are the next slice. Backprop and training come after that review.
+Modules 1.2 through 1.7 are implemented. The next slice walks the chain rule through the whole network, then trains it.

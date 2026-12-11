@@ -1,13 +1,16 @@
 """A single artificial neuron.
 
 One unit turns a vector into a scalar pre-activation, then an activation
-turns that scalar into the unit's output. Batches and weight matrices are
-module 1.2; this function refuses them instead of guessing an orientation.
+turns that scalar into the unit's output. A layer of these units is
+:func:`nef.nn.linear.linear`: the weight vector becomes one row of a matrix,
+and one example becomes one row of a batch.
 """
 
 from __future__ import annotations
 
 import numpy as np
+
+from nef.nn.activations import relu as relu_value
 
 Array = np.ndarray
 
@@ -44,9 +47,16 @@ def pre_activation(x: Array, w: Array, b: float) -> float:
 
 
 def relu(z: float) -> float:
-    """Return max(z, 0).
+    """Return max(z, 0) for one unit.
 
-    The value at exactly 0 is 0. The subgradient used in backprop is defined
-    in module 1.8; it is not part of this function.
+    The layer form is :func:`nef.nn.activations.relu`. It uses this same rule
+    on every entry of a pre-activation matrix. Passing a vector here is
+    rejected so a single unit stays a scalar.
     """
-    return float(np.maximum(np.float64(z), 0.0))
+    value = np.asarray(z, dtype=np.float64)
+    if value.ndim != 0:
+        raise ValueError(
+            "neuron.relu expects a scalar pre-activation; "
+            "use nef.nn.activations.relu for a layer"
+        )
+    return float(relu_value(z))

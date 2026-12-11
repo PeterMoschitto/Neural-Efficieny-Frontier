@@ -14,7 +14,7 @@ Version 1 uses published conversions: INT8 weights, structured pruning, and low-
 
 ## What is implemented
 
-Module 1.1 only. One neuron computes a pre-activation \(z = w \cdot x + b\), and ReLU maps that scalar to an output. The derivation is in [docs/learning/01-neuron.md](docs/learning/01-neuron.md). Training, conversion, and benchmarking are later slices. The package directories for them exist so those slices have a place to land; they do not contain algorithms yet.
+Modules 1.1 through 1.7. One neuron, a linear layer \(Y = X W^{\mathsf T} + b\), the 784→128→64→10 Fashion-MNIST MLP, ReLU, a stable softmax, mean cross-entropy, and the local gradients of one linear layer, of ReLU, and of softmax cross-entropy. The derivations are in [docs/learning](docs/learning/README.md). The parameters are not trained yet, and no image has been loaded. Conversion and benchmarking are still empty packages.
 
 ```text
 src/nef/nn/         network primitives, starting with one neuron

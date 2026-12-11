@@ -38,7 +38,7 @@ z = (0.5)(1) + (-1)(2) + (0.25)(3) + 0.1 = 0.5 - 2 + 0.75 + 0.1 = -0.65
 a = \max(-0.65, 0) = 0
 \]
 
-`tests/test_neuron.py` asserts those two values. The negative pre-activation is the useful case: a test that only feeds positive \(z\) would not notice if ReLU were missing.
+`tests/test_neuron.py` asserts those two values. The negative pre-activation is the useful case: a test that only feeds positive \(z\) would not notice if ReLU were missing. Module 1.2 writes this same sum as one row of a matrix multiply, and the test there checks that both forms still produce \(-0.65\).
 
 ## What this module refuses
 
@@ -48,4 +48,4 @@ The ReLU subgradient at \(z = 0\) is also not defined here. The forward value is
 
 ## Where this sits in the network
 
-Version 1's network is still ahead: 784 inputs, then a layer of 128 units like this one, ReLU, 64 units, ReLU, then 10 logits and a softmax. One unit does not add, train, or classify. It only makes the pre-activation and the activation impossible to confuse.
+Version 1's network, defined in module 1.3, is 784 inputs, then a layer of 128 units like this one, ReLU, 64 units, ReLU, then 10 logits and a softmax. One unit does not add, train, or classify. It only makes the pre-activation and the activation impossible to confuse.
