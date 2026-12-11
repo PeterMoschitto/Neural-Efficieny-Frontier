@@ -22,6 +22,7 @@ src/nef/data/       Fashion-MNIST, when training starts
 src/nef/convert/    INT8, structured pruning, low-rank
 src/nef/bench/      one measurement protocol for every config
 src/nef/frontier/   Pareto plot and the quality-floor choice
+web/                review app for the published measurements
 docs/learning/      derivations, one file per module
 docs/report/        the version-1 measurement and frontier plot
 experiments/runs/   gitignored outputs

@@ -1,0 +1,306 @@
+import { useMemo, useState } from 'react'
+import {
+  CartesianGrid,
+  ReferenceLine,
+  ResponsiveContainer,
+  Scatter,
+  ScatterChart,
+  Tooltip,
+  XAxis,
+  YAxis,
+  ZAxis,
+} from 'recharts'
+import {
+  BASELINE_ACCURACY,
+  CHOSEN,
+  FLOOR,
+  frontierRows,
+  layerPairs,
+  runtimeRows,
+} from './data'
+import './index.css'
+
+type Tab = 'frontier' | 'layers' | 'runtime'
+
+function formatThroughput(value: number) {
+  return value.toLocaleString('en-US', { maximumFractionDigits: 1 })
+}
+
+function App() {
+  const [tab, setTab] = useState<Tab>('frontier')
+  const chosen = frontierRows.find((row) => row.chosen)
+  const other = useMemo(
+    () => frontierRows.filter((row) => !row.frontier && !row.chosen),
+    [],
+  )
+  const frontier = useMemo(
+    () => frontierRows.filter((row) => row.frontier && !row.chosen),
+    [],
+  )
+  const chosenSeries = useMemo(
+    () => frontierRows.filter((row) => row.chosen),
+    [],
+  )
+
+  return (
+    <>
+      <header className="hero">
+        <div className="hero-media" aria-hidden="true" />
+        <div className="shell hero-content">
+          <p className="brand">Neural Efficiency Frontier</p>
+          <h1>How far can a network shrink before useful behavior breaks?</h1>
+          <p>
+            A from-scratch Fashion-MNIST lab that converts one frozen network,
+            times every copy, and keeps quality above 99% of the baseline.
+          </p>
+          <div className="cta-row">
+            <a className="cta" href="#results">
+              See the measured choice
+            </a>
+            <a className="cta-ghost" href="#compare">
+              Compare runtimes
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main className="shell">
+        <section id="results">
+          <p className="section-kicker">Version 1 choice</p>
+          <h2 className="section-title">Fastest network still above the floor</h2>
+          <p className="section-copy">
+            Baseline test accuracy is {BASELINE_ACCURACY}. The floor stays at{' '}
+            {FLOOR}: 99% of that baseline. Throughput is examples per second on
+            one CPU thread in NumPy.
+          </p>
+          <div className="choice">
+            <strong>{CHOSEN}</strong>
+            <div className="metrics">
+              <div className="metric">
+                <span>Test accuracy</span>
+                <b>{chosen?.accuracy.toFixed(4)}</b>
+              </div>
+              <div className="metric">
+                <span>Median latency</span>
+                <b>{chosen?.p50Ms.toFixed(3)} ms</b>
+              </div>
+              <div className="metric">
+                <span>Throughput</span>
+                <b>{formatThroughput(chosen?.throughput ?? 0)} /s</b>
+              </div>
+            </div>
+          </div>
+
+          <div className="plot-panel">
+            <h3>Accuracy against throughput</h3>
+            <p>
+              Points farther right are faster. The dashed line is the quality
+              floor. The marked point is the choice.
+            </p>
+            <div style={{ width: '100%', height: 360 }}>
+              <ResponsiveContainer>
+                <ScatterChart margin={{ top: 12, right: 18, bottom: 12, left: 8 }}>
+                  <CartesianGrid stroke="rgba(19,42,36,0.12)" />
+                  <XAxis
+                    type="number"
+                    dataKey="throughput"
+                    name="Throughput"
+                    unit=" /s"
+                    tickFormatter={(value: number) =>
+                      `${Math.round(value / 1000)}k`
+                    }
+                    stroke="#2f4a42"
+                  />
+                  <YAxis
+                    type="number"
+                    dataKey="accuracy"
+                    name="Accuracy"
+                    domain={[0.4, 0.92]}
+                    stroke="#2f4a42"
+                  />
+                  <ZAxis range={[60, 60]} />
+                  <Tooltip
+                    cursor={{ strokeDasharray: '3 3' }}
+                    formatter={(value, name) => {
+                      const numeric = typeof value === 'number' ? value : Number(value)
+                      if (name === 'throughput') {
+                        return [formatThroughput(numeric), 'Throughput /s']
+                      }
+                      return [numeric.toFixed(4), 'Accuracy']
+                    }}
+                    labelFormatter={(_, payload) =>
+                      payload?.[0]?.payload?.name ?? ''
+                    }
+                  />
+                  <ReferenceLine
+                    y={FLOOR}
+                    stroke="#16362f"
+                    strokeDasharray="5 5"
+                    label={{ value: 'floor', position: 'insideTopRight', fill: '#16362f' }}
+                  />
+                  <Scatter name="Other" data={other} fill="#7d958a" />
+                  <Scatter name="Frontier" data={frontier} fill="#1f6b4a" />
+                  <Scatter name="Chosen" data={chosenSeries} fill="#b6e63a" />
+                </ScatterChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <p className="section-kicker">Measured tables</p>
+          <h2 className="section-title">One protocol, three questions</h2>
+          <p className="section-copy">
+            Theoretical counts, measured speed, and quality stay labeled
+            separately. Browse the version-1 frontier, the one-layer tolerance
+            table, and the NumPy versus PyTorch check.
+          </p>
+          <div className="tabs" role="tablist" aria-label="Result tables">
+            {(
+              [
+                ['frontier', 'Frontier'],
+                ['layers', 'Layer sensitivity'],
+                ['runtime', 'PyTorch runtime'],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                className="tab"
+                role="tab"
+                type="button"
+                aria-selected={tab === id}
+                onClick={() => setTab(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {tab === 'frontier' && (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">FLOPs</th>
+                    <th className="num">Bytes</th>
+                    <th className="num">p50 ms</th>
+                    <th className="num">Throughput /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {frontierRows.map((row) => (
+                    <tr key={row.name} className={row.chosen ? 'chosen' : undefined}>
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{row.flops.toLocaleString('en-US')}</td>
+                      <td className="num">{row.bytes.toLocaleString('en-US')}</td>
+                      <td className="num">{row.p50Ms.toFixed(3)}</td>
+                      <td className="num">{formatThroughput(row.throughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {tab === 'layers' && (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Layer</th>
+                    <th>Method</th>
+                    <th className="num">Fraction</th>
+                    <th className="num">Plain</th>
+                    <th className="num">Recovered</th>
+                    <th>Label</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {layerPairs.map((row) => (
+                    <tr key={`${row.layer}-${row.method}-${row.fraction}`}>
+                      <td>{row.layer}</td>
+                      <td>{row.method}</td>
+                      <td className="num">{row.fraction}</td>
+                      <td className="num">{row.plain.toFixed(4)}</td>
+                      <td className="num">{row.recovered.toFixed(4)}</td>
+                      <td>
+                        <span className={`label ${row.label}`}>{row.label}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {tab === 'runtime' && (
+            <div className="table-wrap" id="compare">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">NumPy /s</th>
+                    <th className="num">PyTorch /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {runtimeRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={row.name === CHOSEN ? 'chosen' : undefined}
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{formatThroughput(row.numpyThroughput)}</td>
+                      <td className="num">{formatThroughput(row.torchThroughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
+        <section>
+          <p className="section-kicker">What held</p>
+          <h2 className="section-title">Findings from the measured runs</h2>
+          <div className="findings">
+            <article className="finding">
+              <h3>Prune 30% and recover clears the floor on both kernels</h3>
+              <p>
+                NumPy and PyTorch both pick that configuration under the same
+                0.99 floor. Absolute rates differ. The ranking does not.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>INT8 is storage, not speed, on these CPUs</h3>
+              <p>
+                Scaled INT8 keeps the same FLOP count and fewer bytes, and it
+                stayed slower than the float baseline in NumPy and in PyTorch.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>The classifier refuses low-rank compression</h3>
+              <p>
+                Half-rank of the large hidden layer alone still clears the
+                floor. Half-rank of the classifier alone does not. Version 1’s
+                joint low-rank miss was not caused by the big matrix.
+              </p>
+            </article>
+          </div>
+          <p className="footnote">
+            Numbers shown here are the published cloud measurements baked into
+            the app for review. Re-running the lab on another machine will move
+            absolute throughput while accuracy should stay on the same digits.
+          </p>
+        </section>
+      </main>
+    </>
+  )
+}
+
+export default App

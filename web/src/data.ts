@@ -1,0 +1,88 @@
+export type FrontierRow = {
+  name: string
+  accuracy: number
+  agreement: number
+  flops: number
+  bytes: number
+  p50Ms: number
+  throughput: number
+  frontier: boolean
+  chosen?: boolean
+}
+
+export type LayerPair = {
+  layer: string
+  method: string
+  fraction: number
+  plain: number
+  recovered: number
+  label: 'high' | 'medium' | 'low'
+}
+
+export type RuntimeRow = {
+  name: string
+  accuracy: number
+  flops: number
+  bytes: number
+  numpyThroughput: number
+  torchThroughput: number
+}
+
+export const FLOOR = 0.8739
+export const BASELINE_ACCURACY = 0.8827
+export const CHOSEN = 'prune 30% + recover'
+
+export const frontierRows: FrontierRow[] = [
+  { name: 'baseline', accuracy: 0.8827, agreement: 1.0, flops: 218368, bytes: 875088, p50Ms: 0.24, throughput: 260309.4, frontier: false },
+  { name: 'int8 dequant', accuracy: 0.8825, agreement: 0.9968, flops: 218368, bytes: 112416, p50Ms: 0.238, throughput: 265830.9, frontier: false },
+  { name: 'int8 scaled', accuracy: 0.8825, agreement: 0.9968, flops: 218368, bytes: 112416, p50Ms: 0.279, throughput: 223858.9, frontier: false },
+  { name: 'prune 10%', accuracy: 0.8783, agreement: 0.9511, flops: 196504, bytes: 787488, p50Ms: 0.223, throughput: 280927.4, frontier: false },
+  { name: 'prune 10% + recover', accuracy: 0.8841, agreement: 0.9411, flops: 196504, bytes: 787488, p50Ms: 0.225, throughput: 276679.8, frontier: false },
+  { name: 'prune 20%', accuracy: 0.8515, agreement: 0.9013, flops: 173256, bytes: 694344, p50Ms: 0.214, throughput: 294019.6, frontier: false },
+  { name: 'prune 20% + recover', accuracy: 0.8853, agreement: 0.9454, flops: 173256, bytes: 694344, p50Ms: 0.216, throughput: 289813.8, frontier: false },
+  { name: 'prune 30%', accuracy: 0.8013, agreement: 0.8423, flops: 150120, bytes: 601640, p50Ms: 0.182, throughput: 342932.1, frontier: false },
+  { name: 'prune 30% + recover', accuracy: 0.8819, agreement: 0.9412, flops: 150120, bytes: 601640, p50Ms: 0.183, throughput: 342569.4, frontier: true, chosen: true },
+  { name: 'low-rank 0.5', accuracy: 0.5635, agreement: 0.5779, flops: 129764, bytes: 521480, p50Ms: 0.169, throughput: 370840.8, frontier: false },
+  { name: 'low-rank 0.5 + recover', accuracy: 0.8469, agreement: 0.8787, flops: 129764, bytes: 521480, p50Ms: 0.174, throughput: 362042.6, frontier: true },
+  { name: 'low-rank 0.25', accuracy: 0.4293, agreement: 0.4311, flops: 64808, bytes: 261248, p50Ms: 0.107, throughput: 584408.3, frontier: true },
+  { name: 'low-rank 0.25 + recover', accuracy: 0.6953, agreement: 0.7140, flops: 64808, bytes: 261248, p50Ms: 0.112, throughput: 552532.6, frontier: true },
+  { name: 'prune 20% + low-rank 0.5', accuracy: 0.5712, agreement: 0.5830, flops: 99154, bytes: 398592, p50Ms: 0.157, throughput: 396050.6, frontier: false },
+  { name: 'prune 20% + low-rank 0.5 + recover', accuracy: 0.8429, agreement: 0.8789, flops: 99154, bytes: 398592, p50Ms: 0.163, throughput: 382339.0, frontier: true },
+  { name: 'int8 of prune 20% + recover', accuracy: 0.8853, agreement: 0.9459, flops: 173256, bytes: 89268, p50Ms: 0.213, throughput: 293393.9, frontier: true },
+  { name: 'int8 of low-rank 0.5 + recover', accuracy: 0.8468, agreement: 0.8796, flops: 129764, bytes: 69730, p50Ms: 0.172, throughput: 363089.2, frontier: true },
+]
+
+export const layerPairs: LayerPair[] = [
+  { layer: 'hidden 128', method: 'prune', fraction: 0.1, plain: 0.8782, recovered: 0.887, label: 'high' },
+  { layer: 'hidden 128', method: 'prune', fraction: 0.2, plain: 0.8657, recovered: 0.8809, label: 'medium' },
+  { layer: 'hidden 128', method: 'prune', fraction: 0.3, plain: 0.7938, recovered: 0.8845, label: 'medium' },
+  { layer: 'hidden 64', method: 'prune', fraction: 0.1, plain: 0.883, recovered: 0.8826, label: 'high' },
+  { layer: 'hidden 64', method: 'prune', fraction: 0.2, plain: 0.8638, recovered: 0.8821, label: 'medium' },
+  { layer: 'hidden 64', method: 'prune', fraction: 0.3, plain: 0.8543, recovered: 0.8814, label: 'medium' },
+  { layer: 'hidden 128', method: 'low-rank', fraction: 0.5, plain: 0.8777, recovered: 0.8681, label: 'high' },
+  { layer: 'hidden 128', method: 'low-rank', fraction: 0.25, plain: 0.8497, recovered: 0.8619, label: 'low' },
+  { layer: 'hidden 64', method: 'low-rank', fraction: 0.5, plain: 0.8793, recovered: 0.8797, label: 'high' },
+  { layer: 'hidden 64', method: 'low-rank', fraction: 0.25, plain: 0.8583, recovered: 0.8811, label: 'medium' },
+  { layer: 'classifier', method: 'low-rank', fraction: 0.5, plain: 0.5827, recovered: 0.8705, label: 'low' },
+  { layer: 'classifier', method: 'low-rank', fraction: 0.25, plain: 0.4298, recovered: 0.7619, label: 'low' },
+]
+
+export const runtimeRows: RuntimeRow[] = [
+  { name: 'baseline', accuracy: 0.8827, flops: 218368, bytes: 875088, numpyThroughput: 263007.4, torchThroughput: 348728.7 },
+  { name: 'int8 dequant', accuracy: 0.8825, flops: 218368, bytes: 112416, numpyThroughput: 262830.0, torchThroughput: 366000.6 },
+  { name: 'int8 scaled', accuracy: 0.8825, flops: 218368, bytes: 112416, numpyThroughput: 232433.3, torchThroughput: 302432.8 },
+  { name: 'prune 10%', accuracy: 0.8783, flops: 196504, bytes: 787488, numpyThroughput: 275876.6, torchThroughput: 389555.2 },
+  { name: 'prune 10% + recover', accuracy: 0.8841, flops: 196504, bytes: 787488, numpyThroughput: 219470.7, torchThroughput: 313154.2 },
+  { name: 'prune 20%', accuracy: 0.8515, flops: 173256, bytes: 694344, numpyThroughput: 291884.8, torchThroughput: 439180.3 },
+  { name: 'prune 20% + recover', accuracy: 0.8853, flops: 173256, bytes: 694344, numpyThroughput: 293995.6, torchThroughput: 443629.7 },
+  { name: 'prune 30%', accuracy: 0.8013, flops: 150120, bytes: 601640, numpyThroughput: 346553.1, torchThroughput: 481443.9 },
+  { name: 'prune 30% + recover', accuracy: 0.8819, flops: 150120, bytes: 601640, numpyThroughput: 345846.8, torchThroughput: 486165.4 },
+  { name: 'low-rank 0.5', accuracy: 0.5635, flops: 129764, bytes: 521480, numpyThroughput: 375115.1, torchThroughput: 484411.2 },
+  { name: 'low-rank 0.5 + recover', accuracy: 0.8469, flops: 129764, bytes: 521480, numpyThroughput: 361891.0, torchThroughput: 473299.5 },
+  { name: 'low-rank 0.25', accuracy: 0.4293, flops: 64808, bytes: 261248, numpyThroughput: 576453.3, torchThroughput: 725102.5 },
+  { name: 'low-rank 0.25 + recover', accuracy: 0.6953, flops: 64808, bytes: 261248, numpyThroughput: 551987.3, torchThroughput: 686991.4 },
+  { name: 'prune 20% + low-rank 0.5', accuracy: 0.5712, flops: 99154, bytes: 398592, numpyThroughput: 329446.1, torchThroughput: 530211.8 },
+  { name: 'prune 20% + low-rank 0.5 + recover', accuracy: 0.8429, flops: 99154, bytes: 398592, numpyThroughput: 392218.1, torchThroughput: 521497.1 },
+  { name: 'int8 of prune 20% + recover', accuracy: 0.8853, flops: 173256, bytes: 89268, numpyThroughput: 290633.4, torchThroughput: 440255.7 },
+  { name: 'int8 of low-rank 0.5 + recover', accuracy: 0.8468, flops: 129764, bytes: 69730, numpyThroughput: 356922.5, torchThroughput: 471343.3 },
+]
