@@ -9,6 +9,22 @@ from nef.nn.mlp import MLPParameters, initialize_parameters
 from nef.nn.optim import Adam, SGD
 
 
+def test_sgd_rejects_a_non_positive_learning_rate():
+    with pytest.raises(ValueError, match="positive"):
+        SGD(0.0)
+    with pytest.raises(ValueError, match="positive"):
+        SGD(-0.1)
+
+
+def test_adam_rejects_a_beta_outside_the_open_upper_bound():
+    with pytest.raises(ValueError, match="betas"):
+        Adam(beta1=1.0)
+    with pytest.raises(ValueError, match="positive"):
+        Adam(learning_rate=-1.0)
+    with pytest.raises(ValueError, match="epsilon"):
+        Adam(epsilon=0.0)
+
+
 def test_sgd_subtracts_the_scaled_gradient_and_keeps_the_old_weights():
     params = MLPParameters((np.array([[1.0, -2.0]]),), (np.array([0.5]),))
     grads = ParameterGradients((np.array([[0.2, -0.4]]),), (np.array([0.1]),))

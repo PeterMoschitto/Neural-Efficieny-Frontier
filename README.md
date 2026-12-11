@@ -2,7 +2,7 @@
 
 This lab trains a small neural network from scratch, converts frozen copies of it, and measures which conversions keep the network's behavior while changing what inference costs.
 
-The question for version 1 is narrow. Given one multilayer perceptron trained on Fashion-MNIST, which of a fixed set of conversions still reaches 99% of that network's test accuracy, and which of those is fastest in NumPy on CPU?
+The question for version 1 is narrow. Given one multilayer perceptron trained on Fashion-MNIST, which of a fixed set of conversions still reaches 99% of that network's test accuracy, and which of those is fastest in NumPy on CPU? On the measured run, that choice is pruning 30% of each hidden layer and then taking 400 Adam steps.
 
 Three results stay labeled separately:
 
@@ -14,7 +14,7 @@ Version 1 uses published conversions: INT8 weights, structured pruning, and low-
 
 ## What is implemented
 
-Modules 1.1 through 1.10, plus a PyTorch witness. The network trains from scratch on Fashion-MNIST: backprop through every layer, minibatch SGD, Adam, and a frozen checkpoint. The seed-0 run restored epoch 11 and reached test accuracy 0.8827. That accuracy is the quality baseline, not a speed measurement. A float64 PyTorch copy, started from the same weights and the same minibatches, produces the same test accuracy, and on one shared batch its gradients differ from NumPy by about \(10^{-16}\). The derivations, the epoch table, and the conversion results are in [docs/learning](docs/learning/README.md). On this fixed grid, INT8 keeps test accuracy at 0.8825 and stores the weights in about one eighth of the bytes, without changing the FLOP count. Pruning by 30% and then taking 400 Adam steps is the smallest FLOP count that still holds 99% of the baseline accuracy. Half-rank factorization cuts more FLOPs and, with the same 400 steps, does not clear that floor. Benchmarking latency is still ahead.
+Modules 1.1 through 1.10, plus a PyTorch witness. The network trains from scratch on Fashion-MNIST: backprop through every layer, minibatch SGD, Adam, and a frozen checkpoint. The seed-0 run restored epoch 11 and reached test accuracy 0.8827. That accuracy is the quality baseline, not a speed measurement. A float64 PyTorch copy, started from the same weights and the same minibatches, produces the same test accuracy, and on one shared batch its gradients differ from NumPy by about \(10^{-16}\). The derivations, the epoch table, and the conversion results are in [docs/learning](docs/learning/README.md). On this fixed grid, INT8 keeps test accuracy at 0.8825 and stores the weights in about one eighth of the bytes, without changing the FLOP count. Timed on one OpenBLAS thread, that smaller file was slower than the float baseline when the scale was applied after the product, and within 5% of the baseline when the weights were expanded back to float first. Pruning by 30% and then taking 400 Adam steps is the smallest FLOP count that still holds 99% of the baseline accuracy, and on this run it was also the fastest configuration that cleared the floor: 342569.4 examples per second against the baseline's 260309.4, at test accuracy 0.8819. Half-rank factorization cuts more FLOPs and, with the same 400 steps, does not clear that floor. The table and the plot are in [docs/report/v1-fashion-mnist.md](docs/report/v1-fashion-mnist.md).
 
 ```text
 src/nef/nn/         network primitives, starting with one neuron
@@ -23,7 +23,7 @@ src/nef/convert/    INT8, structured pruning, low-rank
 src/nef/bench/      one measurement protocol for every config
 src/nef/frontier/   Pareto plot and the quality-floor choice
 docs/learning/      derivations, one file per module
-docs/report/        the version-1 writeup, after a real run
+docs/report/        the version-1 measurement and frontier plot
 experiments/runs/   gitignored outputs
 ```
 
@@ -43,6 +43,15 @@ python -m nef.convert
 
 This reads the frozen checkpoint and prints one row per configuration: INT8, structured pruning at 10/20/30%, low-rank at half and quarter, the 400-step recovery rows, and a few combinations. The test set is scored after those choices are fixed.
 
+## Time the same configurations
+
+```bash
+pip install -e ".[plot]"
+python -m nef.bench --quality-floor 0.99 --objective throughput --publish docs/report
+```
+
+Accuracy and agreement use the full test set. Latency uses one batch of 64 images, after discarded warmup, with BLAS pinned to one thread when the runtime allows it. The command writes `experiments/runs/frontier/` and, with `--publish`, refreshes `docs/report/v1-fashion-mnist.md` and `docs/report/frontier.png`. The choice is the highest throughput among rows at or above 99% of the baseline accuracy. The floor is not lowered when none qualify.
+
 ## Check the baseline against PyTorch
 
 ```bash
@@ -59,8 +68,8 @@ Python 3.11 or newer.
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev,plot]"
 pytest
 ```
 
-PyTorch and Matplotlib are optional extras (`parity`, `plot`). The neuron tests need NumPy and pytest only.
+PyTorch and Matplotlib are optional extras (`parity`, `plot`). The frontier figure needs the `plot` extra. The neuron tests need NumPy and pytest only.

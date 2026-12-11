@@ -1,5 +1,7 @@
 """Pareto frontier and the quality-floor choice.
 
-This package will plot measured configs and select the fastest one that
-still clears the accuracy floor. It does not search or plot anything yet.
+A point is kept when no other measured configuration is at least as accurate
+and at least as fast, and strictly better on one of those. The choice is the
+fastest configuration whose accuracy is still at least the stated fraction of
+the baseline.
 """
