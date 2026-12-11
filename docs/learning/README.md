@@ -17,5 +17,6 @@ Each module is a derivation, the code that follows it, and a test that fails if 
 | — | [PyTorch parity](11-pytorch.md) | written |
 | — | [Conversion](12-conversion.md) | written |
 | — | [Benchmark](13-benchmark.md) | written |
+| — | [Layer sensitivity](14-layer-sensitivity.md) | written |
 
-Modules 1.1 through 1.10 are implemented. A float64 PyTorch copy reproduces the seed-0 test accuracy of 0.8827. INT8, structured pruning, and low-rank factorization have been timed on that checkpoint. The measured table and the frontier plot are in [the version-1 report](../report/v1-fashion-mnist.md).
+Modules 1.1 through 1.10 are implemented. A float64 PyTorch copy reproduces the seed-0 test accuracy of 0.8827. INT8, structured pruning, and low-rank factorization have been timed on that checkpoint. The measured table and the frontier plot are in [the version-1 report](../report/v1-fashion-mnist.md). One-layer sensitivity has been measured. The specification is [layer sensitivity](../specs/layer-sensitivity.md), and the table is in [the layer-sensitivity report](../report/layer-sensitivity.md).

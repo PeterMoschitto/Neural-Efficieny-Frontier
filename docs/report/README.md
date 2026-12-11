@@ -3,3 +3,5 @@
 [Version 1](v1-fashion-mnist.md) is the measurement of the frozen Fashion-MNIST baseline and its conversions. The figure is [frontier.png](frontier.png). Both were written by `python -m nef.bench --publish docs/report`.
 
 A fresh run also writes `experiments/runs/frontier/`, which is gitignored. The committed note is the run that produced these two files.
+
+[Layer sensitivity](layer-sensitivity.md) is the one-layer measurement. It does not replace the version-1 note. Its specification is [docs/specs/layer-sensitivity.md](../specs/layer-sensitivity.md).
