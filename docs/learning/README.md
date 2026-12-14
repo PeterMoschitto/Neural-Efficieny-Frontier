@@ -19,5 +19,6 @@ Each module is a derivation, the code that follows it, and a test that fails if 
 | — | [Benchmark](13-benchmark.md) | written |
 | — | [Layer sensitivity](14-layer-sensitivity.md) | written |
 | — | [PyTorch runtime](15-pytorch-runtime.md) | written |
+| — | [GPU protocol](16-gpu-protocol.md) | written |
 
-Modules 1.1 through 1.10 are implemented. A float64 PyTorch copy reproduces the seed-0 test accuracy of 0.8827. INT8, structured pruning, and low-rank factorization have been timed on that checkpoint. The measured table and the frontier plot are in [the version-1 report](../report/v1-fashion-mnist.md). One-layer sensitivity has been measured. The same version-1 grid has also been timed under NumPy and PyTorch in one process; both pick prune 30% + recover.
+Modules 1.1 through 1.10 are implemented. A float64 PyTorch copy reproduces the seed-0 test accuracy of 0.8827. INT8, structured pruning, and low-rank factorization have been timed on that checkpoint. The measured table and the frontier plot are in [the version-1 report](../report/v1-fashion-mnist.md). One-layer sensitivity has been measured. The same version-1 grid has also been timed under NumPy and PyTorch in one process; both pick prune 30% + recover. The GPU protocol is implemented; the cloud host published a no-CUDA status note rather than inventing device timings.

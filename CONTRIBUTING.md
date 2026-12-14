@@ -9,6 +9,10 @@ This repository is built in staged pull requests. Prefer the same pattern for ne
 3. Open a PR into `main` with a short summary and a test plan.
 4. Merge with a merge commit so the stage history stays readable.
 
+## CI
+
+Pull requests run `.github/workflows/ci.yml`: `pytest` with the Python extras, then the Vite production build under `web/`. Wait for those checks before merging.
+
 ## Local checks
 
 ```bash

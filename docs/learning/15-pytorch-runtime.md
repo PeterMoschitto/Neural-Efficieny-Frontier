@@ -18,4 +18,4 @@ PyTorch was faster than NumPy on every row in this run. That is a property of th
 
 ## What this does not say
 
-CUDA was available in the installed wheel and was not used. Energy was not measured. Layer sensitivity is a different grid. The next experiment that needs a new machine is the GPU protocol.
+CUDA was available in the installed wheel and was not used. Energy was not measured. Layer sensitivity is a different grid. The GPU protocol is the follow-on that needs a machine with a real device; see [16-gpu-protocol.md](16-gpu-protocol.md).

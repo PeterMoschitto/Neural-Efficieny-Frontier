@@ -15,12 +15,13 @@ import {
   CHOSEN,
   FLOOR,
   frontierRows,
+  gpuProbe,
   layerPairs,
   runtimeRows,
 } from './data'
 import './index.css'
 
-type Tab = 'frontier' | 'layers' | 'runtime'
+type Tab = 'frontier' | 'layers' | 'runtime' | 'gpu'
 
 function formatThroughput(value: number) {
   return value.toLocaleString('en-US', { maximumFractionDigits: 1 })
@@ -153,7 +154,7 @@ function App() {
           <p className="section-copy">
             Theoretical counts, measured speed, and quality stay labeled
             separately. Browse the version-1 frontier, the one-layer tolerance
-            table, and the NumPy versus PyTorch check.
+            table, the NumPy versus PyTorch check, and the GPU protocol status.
           </p>
           <div className="tabs" role="tablist" aria-label="Result tables">
             {(
@@ -161,6 +162,7 @@ function App() {
                 ['frontier', 'Frontier'],
                 ['layers', 'Layer sensitivity'],
                 ['runtime', 'PyTorch runtime'],
+                ['gpu', 'GPU protocol'],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -263,6 +265,56 @@ function App() {
               </table>
             </div>
           )}
+
+          {tab === 'gpu' && (
+            <div className="gpu-status" id="gpu">
+              <p>
+                The GPU protocol times the same conversion grid with CUDA
+                events, peak allocated VRAM, and NVML utilization and energy
+                when those samples exist. This published probe is from the
+                cloud host that built the app.
+              </p>
+              <dl className="probe-grid">
+                <div>
+                  <dt>CUDA available</dt>
+                  <dd>{gpuProbe.cudaAvailable ? 'yes' : 'no'}</dd>
+                </div>
+                <div>
+                  <dt>Device</dt>
+                  <dd>{gpuProbe.deviceName ?? 'none'}</dd>
+                </div>
+                <div>
+                  <dt>Torch / CUDA build</dt>
+                  <dd>
+                    {gpuProbe.torchVersion}
+                    {gpuProbe.cudaBuild ? ` / ${gpuProbe.cudaBuild}` : ''}
+                  </dd>
+                </div>
+                <div>
+                  <dt>NVML</dt>
+                  <dd>
+                    {gpuProbe.nvmlAvailable ? 'yes' : 'no'}
+                    {gpuProbe.nvmlDetail ? ` — ${gpuProbe.nvmlDetail}` : ''}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Measured table</dt>
+                  <dd>
+                    {gpuProbe.measured
+                      ? 'published'
+                      : 'not yet — no timings invented'}
+                  </dd>
+                </div>
+              </dl>
+              {!gpuProbe.measured && (
+                <p className="footnote">
+                  Re-run <code>python -m nef.gpu --publish docs/report</code> on
+                  a machine where <code>torch.cuda.is_available()</code> is true
+                  to fill this tab with p50, throughput, VRAM, and energy.
+                </p>
+              )}
+            </div>
+          )}
         </section>
 
         <section>
@@ -289,6 +341,14 @@ function App() {
                 Half-rank of the large hidden layer alone still clears the
                 floor. Half-rank of the classifier alone does not. Version 1’s
                 joint low-rank miss was not caused by the big matrix.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>GPU timings wait on a real device</h3>
+              <p>
+                The GPU protocol is implemented. This host has a CUDA wheel and
+                no CUDA device, so the published note records the probe instead
+                of inventing latency, VRAM, or energy.
               </p>
             </article>
           </div>

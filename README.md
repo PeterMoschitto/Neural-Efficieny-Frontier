@@ -12,22 +12,6 @@ Three results stay labeled separately:
 
 Version 1 uses published conversions: INT8 weights, structured pruning, and low-rank factorization. It does not implement comparison-based compute.
 
-## Staged pull requests
-
-This repository was landed in the same order as the lab build:
-
-1. [#1](https://github.com/PeterMoschitto/Neural-Efficieny-Frontier/pull/1) Scaffold and a single neuron
-2. [#2](https://github.com/PeterMoschitto/Neural-Efficieny-Frontier/pull/2) Forward pass, loss, and local gradients
-3. [#3](https://github.com/PeterMoschitto/Neural-Efficieny-Frontier/pull/3) Training and the frozen baseline
-4. [#4](https://github.com/PeterMoschitto/Neural-Efficieny-Frontier/pull/4) PyTorch float64 parity
-5. [#5](https://github.com/PeterMoschitto/Neural-Efficieny-Frontier/pull/5) INT8, structured pruning, and low-rank conversions
-6. [#6](https://github.com/PeterMoschitto/Neural-Efficieny-Frontier/pull/6) Timing protocol, Pareto frontier, and quality-floor choice
-7. [#7](https://github.com/PeterMoschitto/Neural-Efficieny-Frontier/pull/7) Layer sensitivity
-8. [#8](https://github.com/PeterMoschitto/Neural-Efficieny-Frontier/pull/8) NumPy versus PyTorch runtime comparison
-9. [#9](https://github.com/PeterMoschitto/Neural-Efficieny-Frontier/pull/9) Review web app
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the branching and review pattern.
-
 ## What is implemented
 
 Modules 1.1 through 1.10, plus a PyTorch witness. The network trains from scratch on Fashion-MNIST: backprop through every layer, minibatch SGD, Adam, and a frozen checkpoint. The seed-0 run restored epoch 11 and reached test accuracy 0.8827. That accuracy is the quality baseline, not a speed measurement. A float64 PyTorch copy, started from the same weights and the same minibatches, produces the same test accuracy, and on one shared batch its gradients differ from NumPy by about \(10^{-16}\). The derivations, the epoch table, and the conversion results are in [docs/learning](docs/learning/README.md). On this fixed grid, INT8 keeps test accuracy at 0.8825 and stores the weights in about one eighth of the bytes, without changing the FLOP count. Timed on one OpenBLAS thread, that smaller file was slower than the float baseline when the scale was applied after the product, and within 5% of the baseline when the weights were expanded back to float first. Pruning by 30% and then taking 400 Adam steps is the smallest FLOP count that still holds 99% of the baseline accuracy, and on this run it was also the fastest configuration that cleared the floor: 342569.4 examples per second against the baseline's 260309.4, at test accuracy 0.8819. Half-rank factorization cuts more FLOPs and, with the same 400 steps, does not clear that floor. The table and the plot are in [docs/report/v1-fashion-mnist.md](docs/report/v1-fashion-mnist.md).
@@ -38,6 +22,7 @@ src/nef/data/       Fashion-MNIST, when training starts
 src/nef/convert/    INT8, structured pruning, low-rank
 src/nef/bench/      one measurement protocol for every config
 src/nef/frontier/   Pareto plot and the quality-floor choice
+src/nef/gpu/        CUDA timing, VRAM, NVML utilization and energy
 web/                review app for the published measurements
 docs/learning/      derivations, one file per module
 docs/report/        the version-1 measurement and frontier plot
@@ -86,6 +71,16 @@ python -m nef.runtime --quality-floor 0.99 --publish docs/report
 
 This reuses the version-1 conversion grid. For each configuration it scores and times NumPy, then PyTorch, on CPU, float64, one thread. Accuracy must match within 1e-12. Each runtime picks the fastest row above the floor. The measured note is [docs/report/pytorch-runtime.md](docs/report/pytorch-runtime.md).
 
+## Time the same grid on a CUDA device
+
+```bash
+pip install -e ".[parity,gpu]"
+python -m nef.gpu --probe
+python -m nef.gpu --quality-floor 0.99 --publish docs/report
+```
+
+`--probe` prints CUDA and NVML capability without scoring the grid. A measured run times float32 forwards with CUDA events on a device-resident batch of 64, records peak allocated VRAM, and fills utilization and energy per inference only when NVML returns samples. If `torch.cuda.is_available()` is false, the command writes a status note and exits 2 rather than inventing timings. The note is [docs/report/gpu-protocol.md](docs/report/gpu-protocol.md).
+
 ## Check the baseline against PyTorch
 
 ```bash
@@ -106,4 +101,4 @@ pip install -e ".[dev,plot]"
 pytest
 ```
 
-PyTorch and Matplotlib are optional extras (`parity`, `plot`). The frontier figure needs the `plot` extra. The neuron tests need NumPy and pytest only.
+PyTorch, Matplotlib, and NVML bindings are optional extras (`parity`, `plot`, `gpu`). The frontier figure needs the `plot` extra. The GPU protocol needs `parity` and `gpu`, plus a CUDA device for a measured table. The neuron tests need NumPy and pytest only.

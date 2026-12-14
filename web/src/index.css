@@ -380,6 +380,47 @@ tr.chosen td:first-child {
   max-width: 62ch;
 }
 
+.gpu-status {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 1rem 0 1.25rem;
+}
+
+.gpu-status > p {
+  margin: 0 0 1rem;
+  color: var(--ink-soft);
+  max-width: 62ch;
+}
+
+.probe-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.85rem 1.25rem;
+}
+
+.probe-grid div {
+  min-width: 0;
+}
+
+.probe-grid dt {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.probe-grid dd {
+  margin: 0.25rem 0 0;
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+.gpu-status code {
+  font-size: 0.88em;
+}
+
 @keyframes rise {
   from {
     opacity: 0;
