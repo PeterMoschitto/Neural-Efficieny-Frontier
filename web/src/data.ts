@@ -28,9 +28,32 @@ export type RuntimeRow = {
   torchThroughput: number
 }
 
+export type GpuProbe = {
+  cudaAvailable: boolean
+  deviceCount: number
+  deviceName: string | null
+  torchVersion: string
+  cudaBuild: string | null
+  nvmlAvailable: boolean
+  nvmlDetail: string
+  measured: boolean
+}
+
 export const FLOOR = 0.8739
 export const BASELINE_ACCURACY = 0.8827
 export const CHOSEN = 'prune 30% + recover'
+
+/** Published probe from the cloud host. Replace when a CUDA run lands. */
+export const gpuProbe: GpuProbe = {
+  cudaAvailable: false,
+  deviceCount: 0,
+  deviceName: null,
+  torchVersion: '2.15.0+cu132',
+  cudaBuild: '13.2',
+  nvmlAvailable: false,
+  nvmlDetail: 'NVML Shared Library Not Found',
+  measured: false,
+}
 
 export const frontierRows: FrontierRow[] = [
   { name: 'baseline', accuracy: 0.8827, agreement: 1.0, flops: 218368, bytes: 875088, p50Ms: 0.24, throughput: 260309.4, frontier: false },
