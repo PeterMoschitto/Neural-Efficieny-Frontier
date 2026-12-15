@@ -14,14 +14,18 @@ import {
   BASELINE_ACCURACY,
   CHOSEN,
   FLOOR,
+  TRANSFORMER_BASELINE,
+  TRANSFORMER_CHOSEN,
+  TRANSFORMER_FLOOR,
   frontierRows,
   gpuProbe,
   layerPairs,
   runtimeRows,
+  transformerRows,
 } from './data'
 import './index.css'
 
-type Tab = 'frontier' | 'layers' | 'runtime' | 'gpu'
+type Tab = 'frontier' | 'layers' | 'runtime' | 'gpu' | 'transformer'
 
 function formatThroughput(value: number) {
   return value.toLocaleString('en-US', { maximumFractionDigits: 1 })
@@ -154,7 +158,8 @@ function App() {
           <p className="section-copy">
             Theoretical counts, measured speed, and quality stay labeled
             separately. Browse the version-1 frontier, the one-layer tolerance
-            table, the NumPy versus PyTorch check, and the GPU protocol status.
+            table, the NumPy versus PyTorch check, the GPU protocol status, and
+            the patch transformer frontier.
           </p>
           <div className="tabs" role="tablist" aria-label="Result tables">
             {(
@@ -163,6 +168,7 @@ function App() {
                 ['layers', 'Layer sensitivity'],
                 ['runtime', 'PyTorch runtime'],
                 ['gpu', 'GPU protocol'],
+                ['transformer', 'Transformer'],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -266,6 +272,44 @@ function App() {
             </div>
           )}
 
+          {tab === 'transformer' && (
+            <div className="table-wrap">
+              <p className="section-copy" style={{ marginBottom: '1rem' }}>
+                Patch transformer baseline {TRANSFORMER_BASELINE}. Floor{' '}
+                {TRANSFORMER_FLOOR}. Choice under the floor:{' '}
+                {TRANSFORMER_CHOSEN}. Low-rank rows use explicit thin FFN
+                factors.
+              </p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">FLOPs</th>
+                    <th className="num">Bytes</th>
+                    <th className="num">p50 ms</th>
+                    <th className="num">Throughput /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {transformerRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={row.chosen ? 'chosen' : undefined}
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{row.flops.toLocaleString('en-US')}</td>
+                      <td className="num">{row.bytes.toLocaleString('en-US')}</td>
+                      <td className="num">{row.p50Ms.toFixed(3)}</td>
+                      <td className="num">{formatThroughput(row.throughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
           {tab === 'gpu' && (
             <div className="gpu-status" id="gpu">
               <p>
@@ -349,6 +393,14 @@ function App() {
                 The GPU protocol is implemented. This host has a CUDA wheel and
                 no CUDA device, so the published note records the probe instead
                 of inventing latency, VRAM, or energy.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>Transformer FFN factors cut FLOPs, not NumPy latency</h3>
+              <p>
+                Explicit half-rank FFN factors clear the transformer floor after
+                recovery, but throughput stays near the baseline. FFN prune 30%
+                plus recovery remains the fastest qualifying row.
               </p>
             </article>
           </div>

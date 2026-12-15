@@ -45,7 +45,7 @@ The checkpoint is immutable. Each conversion returns a new runnable model plus a
 
 - **INT8, weight-only, symmetric, per-output-channel** on every dense 2-D weight matrix (patch embed, each block's QKV and output, each FFN matrix, classifier). This first transformer grid measures the dequant-to-float path only (codes expanded before the matmul). The scaled INT8 path is a follow-on, same rule as version 1. Activations stay float64. Class token, positions, and LayerNorm parameters stay float64.
 - **Structured FFN prune.** Score each FFN hidden unit by the L2 norm of its outgoing weights and delete the smallest `floor(fraction * 128)` units, shrinking both FFN matrices. Fractions: 10%, 20%, 30%. Attention head count does not change in this grid.
-- **Low-rank FFN.** Each FFN expand and project matrix is replaced by its truncated-SVD reconstruction at fractions 0.5 and 0.25 of `min(out, in)`. The forward graph stays one GELU between the two FFN maps; explicit thin factors are a follow-on. Attention projections stay dense in this grid.
+- **Low-rank FFN.** The first published grid replaced each FFN matrix by a truncated-SVD reconstruction stored as one dense map. Explicit thin factors are specified in [transformer-ffn-factors.md](transformer-ffn-factors.md) and supersede those low-rank rows. Attention projections stay dense in this grid.
 - **Recovery.** 400 Adam steps, learning rate 0.001, batch 128, seed 0, on the 55,000 training images. Prune-only and prune-plus-recovery are separate rows; same for low-rank.
 
 Combinations in this first transformer grid: FFN prune 20% then low-rank 0.5 on the remaining FFN matrices, with and without recovery; INT8 of the recovered prune-20% model.

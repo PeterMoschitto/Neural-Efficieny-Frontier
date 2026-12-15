@@ -31,7 +31,11 @@ The FFN expands to 128 with GELU, then projects back to 64. After the last block
 
 ## What is measured
 
-The quality floor is again 99% of this model's own test accuracy. The seed-0 baseline restored epoch 13 at test accuracy 0.8744. Conversions in the first grid are INT8 dequant of every 2-D weight, structured FFN width pruning, truncated-SVD FFN reconstructions, short Adam recovery, and a few combinations. Attention head count is not pruned in this grid. Under the floor the choice is **ffn prune 30% + recover** at 3743.0 examples per second.
+The quality floor is again 99% of this model's own test accuracy. The seed-0 baseline restored epoch 13 at test accuracy 0.8744. Conversions are INT8 dequant of every 2-D weight, structured FFN width pruning, explicit thin FFN factors, short Adam recovery, and a few combinations. Attention head count is not pruned in this grid. Under the floor the choice is **ffn prune 30% + recover** at about 3700 examples per second. Half-rank factors clear the floor after recovery but stay near baseline throughput on NumPy CPU.
+
+## Explicit FFN factors
+
+The first published low-rank rows stored a truncated-SVD reconstruction as one dense matrix, so FLOPs and latency barely moved. The follow-on specification [transformer-ffn-factors.md](../specs/transformer-ffn-factors.md) executes `A` then `B` for each FFN map, with GELU only after the expand pair. That is the measurement that can show whether rank reduction helps on this runtime.
 
 ## What this does not say
 

@@ -95,7 +95,7 @@ def render_report(
         "",
         "This note times a tiny Fashion-MNIST patch transformer and its conversions under the same quality-floor rule as version 1.",
         "",
-        "The specification is `docs/specs/transformer.md`. Quality is test accuracy relative to this transformer's own baseline, not the MLP's 0.8827.",
+        "The architecture specification is `docs/specs/transformer.md`. Low-rank FFN rows follow `docs/specs/transformer-ffn-factors.md`: explicit thin factors, not reconstructed dense maps. Quality is test accuracy relative to this transformer's own baseline, not the MLP's 0.8827.",
         "",
         "## Protocol",
         "",
@@ -136,7 +136,7 @@ def render_report(
             "## Limitations",
             "",
             "Float64 NumPy on CPU, one batch size. INT8 is dequant-only in this grid. "
-            "Low-rank FFN stores reconstructed dense matrices at truncated rank. "
+            "Low-rank FFN executes explicit thin factors with GELU only after the expand pair. "
             "The MLP version-1 report is a separate measurement.",
             "",
         ]
