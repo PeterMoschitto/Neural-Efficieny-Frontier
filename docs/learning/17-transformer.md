@@ -1,0 +1,38 @@
+# A small patch transformer
+
+Version 1 answered the efficiency question for a multilayer perceptron. The same question needs a second architecture before the protocol can claim it is not MLP-specific. This note is the derivation home for a tiny Vision-Transformer-style classifier on Fashion-MNIST.
+
+The specification is [docs/specs/transformer.md](../specs/transformer.md). The measured note lands at [docs/report/transformer.md](../report/transformer.md) after `python -m nef.transformer.bench --publish docs/report`.
+
+## Tokens
+
+A 28×28 image is split into 16 non-overlapping 7×7 patches. Each patch is a vector of 49 pixels. A linear map sends that vector to `d_model = 64`. A learned class token is prepended, and a learned position table of length 17 is added. The sequence length is fixed.
+
+## Attention
+
+For queries, keys, and values of shape `(batch, heads, seq, d_head)`,
+
+\[
+\mathrm{Attention}(Q,K,V) = \mathrm{softmax}\left(\frac{QK^\top}{\sqrt{d_\mathrm{head}}}\right)V.
+\]
+
+Four heads share one fused QKV matrix of shape `(192, 64)` and one output matrix `(64, 64)`. Softmax runs over the key axis of each query.
+
+## Block
+
+Each of the two encoder blocks is pre-norm:
+
+\[
+x \leftarrow x + \mathrm{Attn}(\mathrm{LN}(x)), \qquad
+x \leftarrow x + \mathrm{FFN}(\mathrm{LN}(x)).
+\]
+
+The FFN expands to 128 with GELU, then projects back to 64. After the last block, one LayerNorm feeds the class token into a linear classifier of shape `(10, 64)`.
+
+## What is measured
+
+The quality floor is again 99% of this model's own test accuracy. The seed-0 baseline restored epoch 13 at test accuracy 0.8744. Conversions in the first grid are INT8 dequant of every 2-D weight, structured FFN width pruning, truncated-SVD FFN reconstructions, short Adam recovery, and a few combinations. Attention head count is not pruned in this grid. Under the floor the choice is **ffn prune 30% + recover** at 3743.0 examples per second.
+
+## What this does not say
+
+This is not a language model and does not report perplexity. It is not Hugging Face. GPU timing of the transformer is a later protocol reuse, not this note.

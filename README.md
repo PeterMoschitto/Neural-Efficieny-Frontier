@@ -23,6 +23,7 @@ src/nef/convert/    INT8, structured pruning, low-rank
 src/nef/bench/      one measurement protocol for every config
 src/nef/frontier/   Pareto plot and the quality-floor choice
 src/nef/gpu/        CUDA timing, VRAM, NVML utilization and energy
+src/nef/transformer/ tiny Fashion-MNIST patch transformer
 web/                review app for the published measurements
 docs/learning/      derivations, one file per module
 docs/report/        the version-1 measurement and frontier plot
@@ -70,6 +71,15 @@ python -m nef.runtime --quality-floor 0.99 --publish docs/report
 ```
 
 This reuses the version-1 conversion grid. For each configuration it scores and times NumPy, then PyTorch, on CPU, float64, one thread. Accuracy must match within 1e-12. Each runtime picks the fastest row above the floor. The measured note is [docs/report/pytorch-runtime.md](docs/report/pytorch-runtime.md).
+
+## Train the patch transformer
+
+```bash
+python -m nef.transformer.train
+python -m nef.transformer.bench --quality-floor 0.99 --publish docs/report
+```
+
+This builds a tiny 2-block, 4-head patch transformer on the same Fashion-MNIST split, freezes `experiments/runs/fashion-mnist-transformer.npz`, then times FFN prune, FFN low-rank reconstruction, INT8 dequant, and recovery under a floor of 99% of that transformer's own test accuracy. The specification is [docs/specs/transformer.md](docs/specs/transformer.md).
 
 ## Time the same grid on a CUDA device
 

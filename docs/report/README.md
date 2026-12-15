@@ -9,3 +9,5 @@ A fresh run also writes `experiments/runs/frontier/`, which is gitignored. The c
 [PyTorch runtime](pytorch-runtime.md) times the version-1 grid under NumPy and PyTorch in one process. Its specification is [docs/specs/pytorch-runtime.md](../specs/pytorch-runtime.md).
 
 [GPU protocol](gpu-protocol.md) times the same grid on a CUDA device when one is present, with VRAM, utilization, and energy when NVML returns samples. On a host without CUDA it is a status note, not a timing table. Its specification is [docs/specs/gpu-protocol.md](../specs/gpu-protocol.md).
+
+[Transformer](transformer.md) times the Fashion-MNIST patch transformer conversion grid. Its specification is [docs/specs/transformer.md](../specs/transformer.md).
