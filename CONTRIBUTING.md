@@ -6,12 +6,17 @@ This repository is built in staged pull requests. Prefer the same pattern for ne
 
 1. Branch from `main` with a `cursor/` prefix.
 2. Keep one concern per pull request.
-3. Open a PR into `main` with a short summary and a test plan.
+3. Open a PR into `main` with a clear description: what was built, why, key results or behavior changes, how to verify, and notable limits or follow-ons. Keep it readable; do not leave substantial slices as a one-paragraph summary.
 4. Merge with a merge commit so the stage history stays readable.
 
 ## CI
 
-Pull requests run `.github/workflows/ci.yml`: `pytest` with the Python extras, then the Vite production build under `web/`. Wait for those checks before merging.
+Pull requests run `.github/workflows/ci.yml` as separate checks:
+
+- **python 3.11 / 3.12** — install extras, import smoke (including `python -m nef.gpu --probe`), then `pytest`
+- **web** — `npm ci`, `oxlint`, and the production Vite build (includes TypeScript)
+
+Full Fashion-MNIST training and frontier timing stay local or manual. Wait for the CI checks before merging.
 
 ## Local checks
 
