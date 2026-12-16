@@ -58,4 +58,4 @@ Explicit FFN factors (separate PR), attention-head pruning, GPU timing, changing
 
 ## Handoff
 
-Status: specification pinned. Implementation follows this file. Decisions here are not changed after the measured run scores the test set.
+Status: executed. Measured results are in `docs/report/transformer.md` and `experiments/runs/transformer-frontier/`. Scaled and dequant agree on the test set for the added rows; choice under the floor remains **ffn prune 30% + recover**. Decisions in this file are not changed after those scores.

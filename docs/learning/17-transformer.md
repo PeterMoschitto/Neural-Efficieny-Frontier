@@ -31,7 +31,11 @@ The FFN expands to 128 with GELU, then projects back to 64. After the last block
 
 ## What is measured
 
-The quality floor is again 99% of this model's own test accuracy. The seed-0 baseline restored epoch 13 at test accuracy 0.8744. Conversions in the first grid are INT8 dequant of every 2-D weight, structured FFN width pruning, truncated-SVD FFN reconstructions, short Adam recovery, and a few combinations. Attention head count is not pruned in this grid. Under the floor the choice is **ffn prune 30% + recover** at 3743.0 examples per second.
+The quality floor is again 99% of this model's own test accuracy. The seed-0 baseline restored epoch 13 at test accuracy 0.8744. Conversions in the first grid are INT8 dequant of every 2-D weight, structured FFN width pruning, truncated-SVD FFN reconstructions, short Adam recovery, and a few combinations. A follow-on adds the **scaled** INT8 path (`(x @ codes.T) * scale + bias`) for every dense projection; see [docs/specs/transformer-int8-scaled.md](../specs/transformer-int8-scaled.md). Attention head count is not pruned in this grid. Under the floor the choice remains **ffn prune 30% + recover**.
+
+## Scaled INT8
+
+Dequant expands codes to float before the matmul. Scaled keeps the codes as int8 storage and applies the per-channel scale after the product with float activations. On this NumPy float64 CPU path both score the same accuracy; scaled stores far fewer bytes and is a little slower. Neither claims an integer GEMM.
 
 ## What this does not say
 
