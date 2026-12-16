@@ -396,11 +396,12 @@ function App() {
               </p>
             </article>
             <article className="finding">
-              <h3>Transformer FFN factors cut FLOPs, not NumPy latency</h3>
+              <h3>Transformer: factors cut FLOPs; scaled INT8 cuts bytes</h3>
               <p>
-                Explicit half-rank FFN factors clear the transformer floor after
-                recovery, but throughput stays near the baseline. FFN prune 30%
-                plus recovery remains the fastest qualifying row.
+                Explicit half-rank FFN factors clear the floor after recovery
+                but stay near baseline throughput. Scaled INT8 matches dequant
+                accuracy with far fewer stored bytes, without a latency win on
+                float64 NumPy. FFN prune 30% plus recovery remains fastest.
               </p>
             </article>
           </div>

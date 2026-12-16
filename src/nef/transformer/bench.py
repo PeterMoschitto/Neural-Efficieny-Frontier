@@ -21,6 +21,7 @@ from nef.frontier.select import pareto_frontier, select_under_floor
 from nef.train import split_train_validation
 from nef.data.fashion_mnist import load_fashion_mnist
 from nef.transformer.convert import TransformerConfiguration, build_configurations
+from nef.transformer.int8 import loss_and_accuracy_scaled, predict_scaled, stored_bytes_int8
 from nef.transformer.model import (
     count_parameters,
     dominant_flops,
@@ -42,10 +43,22 @@ def measure_transformer(
     warmup: int = 20,
     repeats: int = 100,
 ) -> Measurement:
-    loss, accuracy = loss_and_accuracy(test_images, test_labels, config.params)
+    if config.forward_path == "int8_scaled":
+        if config.int8 is None:
+            raise ValueError(f"{config.name} needs an int8 network for the scaled path")
+        loss, accuracy = loss_and_accuracy_scaled(test_images, test_labels, config.int8)
 
-    def predict_fn(images, _params=config.params):
-        return predict(images, _params)
+        def predict_fn(images, _network=config.int8):
+            return predict_scaled(images, _network)
+
+        bytes_stored = stored_bytes_int8(config.int8)
+    else:
+        loss, accuracy = loss_and_accuracy(test_images, test_labels, config.params)
+
+        def predict_fn(images, _params=config.params):
+            return predict(images, _params)
+
+        bytes_stored = parameter_bytes(config.params)
 
     agreement = agreement_of(predict_fn, baseline_predict, test_images)
     timed = np.ascontiguousarray(test_images[:batch_size])
@@ -65,7 +78,7 @@ def measure_transformer(
         agreement=agreement,
         loss=loss,
         parameters=count_parameters(config.params),
-        stored_bytes=parameter_bytes(config.params),
+        stored_bytes=bytes_stored,
         flops=dominant_flops(config.params),
         activation_bytes=0,
         latency_p50_s=median,
@@ -95,7 +108,7 @@ def render_report(
         "",
         "This note times a tiny Fashion-MNIST patch transformer and its conversions under the same quality-floor rule as version 1.",
         "",
-        "The architecture specification is `docs/specs/transformer.md`. Low-rank FFN rows follow `docs/specs/transformer-ffn-factors.md`: explicit thin factors, not reconstructed dense maps. Quality is test accuracy relative to this transformer's own baseline, not the MLP's 0.8827.",
+        "The architecture specification is `docs/specs/transformer.md`. Low-rank FFN rows follow `docs/specs/transformer-ffn-factors.md` (explicit thin factors). Scaled INT8 is `docs/specs/transformer-int8-scaled.md`. Quality is test accuracy relative to this transformer's own baseline, not the MLP's 0.8827.",
         "",
         "## Protocol",
         "",
@@ -133,9 +146,13 @@ def render_report(
     lines.extend(
         [
             "",
+            "## Reading",
+            "",
+            "INT8 scaled stores int8 codes plus per-channel float scales. On this float64 NumPy CPU path it is an accounting and numerical check, not a latency win over dequant: both still multiply float activations. Explicit half-rank FFN factors cut theoretical FLOPs and bytes, but measured throughput stays near baseline. Structured FFN prune plus recovery remains the usual throughput winner under the floor.",
+            "",
             "## Limitations",
             "",
-            "Float64 NumPy on CPU, one batch size. INT8 is dequant-only in this grid. "
+            "Float64 NumPy on CPU, one batch size. Scaled INT8 accumulates in float64; it does not claim an integer GEMM. "
             "Low-rank FFN executes explicit thin factors with GELU only after the expand pair. "
             "The MLP version-1 report is a separate measurement.",
             "",
