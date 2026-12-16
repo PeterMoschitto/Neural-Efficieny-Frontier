@@ -1,4 +1,4 @@
-"""FFN prune, FFN low-rank, INT8 dequant, and short recovery for the transformer."""
+"""FFN prune, FFN low-rank, INT8 dequant/scaled, and short recovery for the transformer."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from nef.convert.int8 import quantize_matrix
+from nef.transformer.int8 import TransformerInt8, dequantize_transformer, quantize_transformer
 from nef.transformer.model import (
     BlockParameters,
     TransformerParameters,
@@ -23,10 +24,18 @@ RECOVERY_STEPS = 400
 
 @dataclass(frozen=True)
 class TransformerConfiguration:
-    """One converted transformer and a display name."""
+    """One converted transformer and a display name.
+
+    ``forward_path`` is ``float`` (ordinary predict), ``int8_dequant`` (float
+    mats rebuilt from codes), or ``int8_scaled`` (scaled integer path). Scaled
+    rows carry an ``int8`` network; ``params`` still holds the float shapes used
+    for FLOP and parameter counts.
+    """
 
     name: str
     params: TransformerParameters
+    forward_path: str = "float"
+    int8: TransformerInt8 | None = None
 
 
 def prune_ffn(params: TransformerParameters, fraction: float) -> TransformerParameters:
@@ -135,20 +144,35 @@ def build_configurations(
     train_labels: Array,
     recovery_steps: int = RECOVERY_STEPS,
 ) -> list[TransformerConfiguration]:
-    """Fixed transformer grid from the specification."""
+    """Fixed transformer grid from the specification (plus scaled INT8 rows)."""
     configs = [TransformerConfiguration("baseline", baseline)]
-    configs.append(TransformerConfiguration("int8 dequant", int8_dequant(baseline)))
+    configs.append(
+        TransformerConfiguration(
+            "int8 dequant",
+            int8_dequant(baseline),
+            forward_path="int8_dequant",
+        )
+    )
+    baseline_int8 = quantize_transformer(baseline)
+    configs.append(
+        TransformerConfiguration(
+            "int8 scaled",
+            dequantize_transformer(baseline_int8),
+            forward_path="int8_scaled",
+            int8=baseline_int8,
+        )
+    )
 
     pruned: dict[float, TransformerParameters] = {}
+    recovered: dict[float, TransformerParameters] = {}
     for fraction in (0.1, 0.2, 0.3):
         converted = prune_ffn(baseline, fraction)
         pruned[fraction] = converted
+        recovered_net = recover(converted, train_images, train_labels, steps=recovery_steps)
+        recovered[fraction] = recovered_net
         configs.append(TransformerConfiguration(f"ffn prune {fraction:.0%}", converted))
         configs.append(
-            TransformerConfiguration(
-                f"ffn prune {fraction:.0%} + recover",
-                recover(converted, train_images, train_labels, steps=recovery_steps),
-            )
+            TransformerConfiguration(f"ffn prune {fraction:.0%} + recover", recovered_net)
         )
 
     for fraction in (0.5, 0.25):
@@ -169,12 +193,21 @@ def build_configurations(
     configs.append(
         TransformerConfiguration("ffn prune 20% + low-rank 0.5 + recover", recovered_combined)
     )
+    recovered_prune20 = recovered[0.2]
     configs.append(
         TransformerConfiguration(
             "int8 of ffn prune 20% + recover",
-            int8_dequant(
-                recover(pruned[0.2], train_images, train_labels, steps=recovery_steps)
-            ),
+            int8_dequant(recovered_prune20),
+            forward_path="int8_dequant",
+        )
+    )
+    prune20_int8 = quantize_transformer(recovered_prune20)
+    configs.append(
+        TransformerConfiguration(
+            "int8 scaled of ffn prune 20% + recover",
+            dequantize_transformer(prune20_int8),
+            forward_path="int8_scaled",
+            int8=prune20_int8,
         )
     )
     return configs
