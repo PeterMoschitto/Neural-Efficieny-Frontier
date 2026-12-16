@@ -10,7 +10,16 @@ from nef.nn.activations import softmax
 from nef.nn.linear import linear, linear_backward
 from nef.nn.loss import mean_cross_entropy
 from nef.transformer.attention import attention_backward, attention_forward
-from nef.transformer.ops import gelu, gelu_backward, layer_norm, layer_norm_backward
+from nef.transformer.ffn import (
+    FFNParameters,
+    dense_ffn,
+    ffn_backward,
+    ffn_flops,
+    ffn_forward,
+    ffn_from_arrays,
+    ffn_parameter_arrays,
+)
+from nef.transformer.ops import layer_norm, layer_norm_backward
 from nef.transformer.patches import (
     N_PATCHES,
     PATCH_DIM,
@@ -39,10 +48,39 @@ class BlockParameters:
     b_o: Array
     ln2_weight: Array
     ln2_bias: Array
-    w_ff1: Array
-    b_ff1: Array
-    w_ff2: Array
-    b_ff2: Array
+    ffn: FFNParameters
+
+    @property
+    def w_ff1(self) -> Array:
+        """Expand weight for dense FFNs, or the reconstructed expand for tools."""
+        if len(self.ffn.weights) == 2:
+            return self.ffn.weights[0]
+        if self.ffn.activations[0] == "gelu":
+            return self.ffn.weights[0]
+        return self.ffn.weights[1] @ self.ffn.weights[0]
+
+    @property
+    def b_ff1(self) -> Array:
+        if len(self.ffn.weights) == 2:
+            return self.ffn.biases[0]
+        if self.ffn.activations[0] == "gelu":
+            return self.ffn.biases[0]
+        return self.ffn.biases[1]
+
+    @property
+    def w_ff2(self) -> Array:
+        if len(self.ffn.weights) == 2:
+            return self.ffn.weights[1]
+        if len(self.ffn.weights) == 4:
+            return self.ffn.weights[3] @ self.ffn.weights[2]
+        # three-map forms: last two or last one
+        if self.ffn.activations[0] == "gelu":
+            return self.ffn.weights[2] @ self.ffn.weights[1]
+        return self.ffn.weights[-1]
+
+    @property
+    def b_ff2(self) -> Array:
+        return self.ffn.biases[-1]
 
 
 @dataclass(frozen=True)
@@ -83,10 +121,12 @@ def initialize_transformer(seed: int = 0) -> TransformerParameters:
                 b_o=zeros(D_MODEL),
                 ln2_weight=np.ones(D_MODEL),
                 ln2_bias=zeros(D_MODEL),
-                w_ff1=xavier(D_FF, D_MODEL),
-                b_ff1=zeros(D_FF),
-                w_ff2=xavier(D_MODEL, D_FF),
-                b_ff2=zeros(D_MODEL),
+                ffn=dense_ffn(
+                    xavier(D_FF, D_MODEL),
+                    zeros(D_FF),
+                    xavier(D_MODEL, D_FF),
+                    zeros(D_MODEL),
+                ),
             )
         )
     return TransformerParameters(
@@ -102,6 +142,19 @@ def initialize_transformer(seed: int = 0) -> TransformerParameters:
     )
 
 
+def _block_prefix_arrays(block: BlockParameters) -> list[Array]:
+    return [
+        block.ln1_weight.copy(),
+        block.ln1_bias.copy(),
+        block.w_qkv.copy(),
+        block.b_qkv.copy(),
+        block.w_o.copy(),
+        block.b_o.copy(),
+        block.ln2_weight.copy(),
+        block.ln2_bias.copy(),
+    ]
+
+
 def parameter_list(params: TransformerParameters) -> list[Array]:
     """Ordered mutable copies used by the optimizer."""
     arrays: list[Array] = [
@@ -111,22 +164,8 @@ def parameter_list(params: TransformerParameters) -> list[Array]:
         params.positions.copy(),
     ]
     for block in params.blocks:
-        arrays.extend(
-            [
-                block.ln1_weight.copy(),
-                block.ln1_bias.copy(),
-                block.w_qkv.copy(),
-                block.b_qkv.copy(),
-                block.w_o.copy(),
-                block.b_o.copy(),
-                block.ln2_weight.copy(),
-                block.ln2_bias.copy(),
-                block.w_ff1.copy(),
-                block.b_ff1.copy(),
-                block.w_ff2.copy(),
-                block.b_ff2.copy(),
-            ]
-        )
+        arrays.extend(_block_prefix_arrays(block))
+        arrays.extend(ffn_parameter_arrays(block.ffn))
     arrays.extend(
         [
             params.final_ln_weight.copy(),
@@ -139,36 +178,51 @@ def parameter_list(params: TransformerParameters) -> list[Array]:
 
 
 def parameters_from_list(arrays: list[Array]) -> TransformerParameters:
-    """Rebuild a frozen parameter object from :func:`parameter_list` order."""
-    expected = 4 + N_LAYERS * 12 + 4
-    if len(arrays) != expected:
-        raise ValueError(f"expected {expected} arrays, got {len(arrays)}")
-    index = 0
+    """Rebuild a frozen parameter object from :func:`parameter_list` order.
 
-    def take() -> Array:
-        nonlocal index
-        value = np.array(arrays[index], dtype=np.float64, copy=True)
-        index += 1
-        return value
+    All blocks in one list share the same FFN map count. Dense uses 2 maps
+    per block (32 arrays total). Fully factored uses 4 maps (40 arrays).
+    """
+    if len(arrays) < 8:
+        raise ValueError(f"not enough parameter arrays, got {len(arrays)}")
+    body_len = len(arrays) - 8
+    if body_len % N_LAYERS != 0:
+        raise ValueError(
+            f"block arrays length {body_len} is not divisible by {N_LAYERS}"
+        )
+    per_block = body_len // N_LAYERS
+    if per_block < 12 or (per_block - 8) % 2 != 0:
+        raise ValueError(f"invalid per-block array count {per_block}")
+    n_maps = (per_block - 8) // 2
+    activations = _activations_for_maps(n_maps)
 
-    patch_w, patch_b = take(), take()
-    class_token, positions = take(), take()
+    remaining = [np.array(array, dtype=np.float64, copy=True) for array in arrays]
+    patch_w = remaining.pop(0)
+    patch_b = remaining.pop(0)
+    class_token = remaining.pop(0)
+    positions = remaining.pop(0)
+    tail = remaining[-4:]
+    body = remaining[:-4]
+
     blocks = []
-    for _ in range(N_LAYERS):
+    cursor = 0
+    for _layer in range(N_LAYERS):
+        prefix = body[cursor : cursor + 8]
+        cursor += 8
+        ffn_arrays = body[cursor : cursor + 2 * n_maps]
+        cursor += 2 * n_maps
+        ffn, _rest = ffn_from_arrays(ffn_arrays, activations)
         blocks.append(
             BlockParameters(
-                ln1_weight=take(),
-                ln1_bias=take(),
-                w_qkv=take(),
-                b_qkv=take(),
-                w_o=take(),
-                b_o=take(),
-                ln2_weight=take(),
-                ln2_bias=take(),
-                w_ff1=take(),
-                b_ff1=take(),
-                w_ff2=take(),
-                b_ff2=take(),
+                ln1_weight=prefix[0],
+                ln1_bias=prefix[1],
+                w_qkv=prefix[2],
+                b_qkv=prefix[3],
+                w_o=prefix[4],
+                b_o=prefix[5],
+                ln2_weight=prefix[6],
+                ln2_bias=prefix[7],
+                ffn=ffn,
             )
         )
     return TransformerParameters(
@@ -177,11 +231,21 @@ def parameters_from_list(arrays: list[Array]) -> TransformerParameters:
         class_token=class_token,
         positions=positions,
         blocks=tuple(blocks),
-        final_ln_weight=take(),
-        final_ln_bias=take(),
-        classifier_w=take(),
-        classifier_b=take(),
+        final_ln_weight=tail[0],
+        final_ln_bias=tail[1],
+        classifier_w=tail[2],
+        classifier_b=tail[3],
     )
+
+
+def _activations_for_maps(n_maps: int) -> tuple[str, ...]:
+    if n_maps == 2:
+        return ("gelu", "identity")
+    if n_maps == 4:
+        return ("identity", "gelu", "identity", "identity")
+    if n_maps == 3:
+        return ("identity", "gelu", "identity")
+    raise ValueError(f"unsupported FFN map count {n_maps}")
 
 
 def count_parameters(params: TransformerParameters) -> int:
@@ -193,28 +257,17 @@ def parameter_bytes(params: TransformerParameters) -> int:
 
 
 def dominant_flops(params: TransformerParameters, batch_size: int = 1) -> int:
-    """Matmul FLOPs for one example (batch_size scales linearly).
-
-    Counts ``2 * out * in`` per linear map, times sequence length where the
-    map runs per token. Attention score and value products are included.
-    FFN widths come from the stored matrices so pruned nets count less.
-    """
+    """Matmul FLOPs for one example (batch_size scales linearly)."""
     seq = SEQ_LEN
-    # patch embed: 16 tokens
     flops = N_PATCHES * 2 * params.patch_w.shape[0] * params.patch_w.shape[1]
     for block in params.blocks:
         d_model = block.w_o.shape[0]
-        # QKV and output projections
         flops += seq * 2 * block.w_qkv.shape[0] * block.w_qkv.shape[1]
         flops += seq * 2 * block.w_o.shape[0] * block.w_o.shape[1]
-        # attention: scores QK^T and weights @ V, per head
         d_head = d_model // N_HEADS
         flops += N_HEADS * 2 * seq * seq * d_head
         flops += N_HEADS * 2 * seq * seq * d_head
-        # FFN
-        flops += seq * 2 * block.w_ff1.shape[0] * block.w_ff1.shape[1]
-        flops += seq * 2 * block.w_ff2.shape[0] * block.w_ff2.shape[1]
-    # classifier on one token
+        flops += ffn_flops(block.ffn, seq)
     flops += 2 * params.classifier_w.shape[0] * params.classifier_w.shape[1]
     return int(flops * batch_size)
 
@@ -232,8 +285,7 @@ class ForwardCache:
     attn_out: list[Array]
     attn_caches: list
     ffn_ln: list[tuple[Array, Array, Array, Array]]
-    ffn_hidden: list[Array]
-    ffn_activated: list[Array]
+    ffn_posts: list[list[Array]]
     ffn_out: list[Array]
     final_tokens: Array
     final_ln_x: Array
@@ -260,8 +312,7 @@ def forward(images: Array, params: TransformerParameters) -> ForwardCache:
     attn_out: list[Array] = []
     attn_caches: list = []
     ffn_ln: list[tuple[Array, Array, Array, Array]] = []
-    ffn_hidden: list[Array] = []
-    ffn_activated: list[Array] = []
+    ffn_posts: list[list[Array]] = []
     ffn_out: list[Array] = []
 
     current = tokens
@@ -278,12 +329,9 @@ def forward(images: Array, params: TransformerParameters) -> ForwardCache:
         normed2, mean2, inv2 = layer_norm(current, block.ln2_weight, block.ln2_bias)
         ffn_ln.append((normed2, mean2, inv2, current))
         flat = normed2.reshape(batch * SEQ_LEN, D_MODEL)
-        hidden = linear(flat, block.w_ff1, block.b_ff1)
-        activated = gelu(hidden)
-        projected = linear(activated, block.w_ff2, block.b_ff2).reshape(batch, SEQ_LEN, D_MODEL)
-        ffn_width = block.w_ff1.shape[0]
-        ffn_hidden.append(hidden.reshape(batch, SEQ_LEN, ffn_width))
-        ffn_activated.append(activated.reshape(batch, SEQ_LEN, ffn_width))
+        projected_flat, _pres, posts = ffn_forward(flat, block.ffn)
+        projected = projected_flat.reshape(batch, SEQ_LEN, D_MODEL)
+        ffn_posts.append([post.reshape(batch, SEQ_LEN, post.shape[-1]) for post in posts])
         ffn_out.append(projected)
         current = current + projected
 
@@ -304,8 +352,7 @@ def forward(images: Array, params: TransformerParameters) -> ForwardCache:
         attn_out=attn_out,
         attn_caches=attn_caches,
         ffn_ln=ffn_ln,
-        ffn_hidden=ffn_hidden,
-        ffn_activated=ffn_activated,
+        ffn_posts=ffn_posts,
         ffn_out=ffn_out,
         final_tokens=current,
         final_ln_x=final_ln_x,
@@ -321,7 +368,9 @@ def predict(images: Array, params: TransformerParameters) -> Array:
     return forward(images, params).probabilities
 
 
-def loss_and_accuracy(images: Array, labels: Array, params: TransformerParameters) -> tuple[float, float]:
+def loss_and_accuracy(
+    images: Array, labels: Array, params: TransformerParameters
+) -> tuple[float, float]:
     total_loss = 0.0
     correct = 0
     for start in range(0, images.shape[0], 256):
@@ -337,7 +386,6 @@ def loss_and_accuracy(images: Array, labels: Array, params: TransformerParameter
 def backward(cache: ForwardCache, params: TransformerParameters, labels: Array) -> list[Array]:
     """Return gradients in :func:`parameter_list` order. Loss is mean CE."""
     batch = cache.logits.shape[0]
-    # Softmax + CE: (p - one_hot) / batch
     grad_logits = cache.probabilities.copy()
     grad_logits[np.arange(batch), labels] -= 1.0
     grad_logits /= batch
@@ -346,11 +394,6 @@ def backward(cache: ForwardCache, params: TransformerParameters, labels: Array) 
         cache.class_state, params.classifier_w, grad_logits
     )
     grad_normalized = np.zeros_like(cache.final_tokens)
-    # final LN was applied to final_tokens; class_state is normalized[:,0]
-    # Rebuild normalized from forward: we need grad w.r.t. full normalized sequence.
-    # Only token 0 received gradient from the classifier.
-    # Recompute normalized for backward through final LN.
-    normalized = (cache.final_ln_x - cache.final_mean) * cache.final_inv_std
     grad_normalized[:, 0, :] = grad_class
     grad_final_ln_w, grad_final_ln_b, grad_tokens = layer_norm_backward(
         cache.final_ln_x,
@@ -359,26 +402,21 @@ def backward(cache: ForwardCache, params: TransformerParameters, labels: Array) 
         cache.final_mean,
         cache.final_inv_std,
     )
-    _ = normalized
 
     grads_blocks: list[list[Array]] = []
     for layer in reversed(range(N_LAYERS)):
         block = params.blocks[layer]
-        # current = residual_ffn_input + ffn_out; residual_ffn_input is after attention residual
         grad_ffn_out = grad_tokens
         grad_residual_ffn = grad_tokens
         normed2, mean2, inv2, ffn_residual_in = cache.ffn_ln[layer]
-        ffn_width = cache.ffn_activated[layer].shape[-1]
-        flat_act = cache.ffn_activated[layer].reshape(batch * SEQ_LEN, ffn_width)
-        grad_w_ff2, grad_b_ff2, grad_act_flat = linear_backward(
-            flat_act, block.w_ff2, grad_ffn_out.reshape(batch * SEQ_LEN, D_MODEL)
-        )
-        grad_act = grad_act_flat.reshape(batch, SEQ_LEN, ffn_width)
-        hidden = cache.ffn_hidden[layer]
-        grad_hidden = gelu_backward(hidden, grad_act)
-        flat_norm = normed2.reshape(batch * SEQ_LEN, D_MODEL)
-        grad_w_ff1, grad_b_ff1, grad_norm2_flat = linear_backward(
-            flat_norm, block.w_ff1, grad_hidden.reshape(batch * SEQ_LEN, ffn_width)
+        posts_flat = [
+            post.reshape(batch * SEQ_LEN, post.shape[-1]) for post in cache.ffn_posts[layer]
+        ]
+        grad_ws, grad_bs, grad_norm2_flat = ffn_backward(
+            grad_ffn_out.reshape(batch * SEQ_LEN, D_MODEL),
+            block.ffn,
+            normed2.reshape(batch * SEQ_LEN, D_MODEL),
+            posts_flat,
         )
         grad_norm2 = grad_norm2_flat.reshape(batch, SEQ_LEN, D_MODEL)
         grad_ln2_w, grad_ln2_b, grad_ffn_in = layer_norm_backward(
@@ -396,25 +434,22 @@ def backward(cache: ForwardCache, params: TransformerParameters, labels: Array) 
             block_in, block.ln1_weight, grad_norm1, mean1, inv1
         )
         grad_tokens = grad_attn_residual + grad_block_from_attn
-        grads_blocks.append(
-            [
-                grad_ln1_w,
-                grad_ln1_b,
-                grad_w_qkv,
-                grad_b_qkv,
-                grad_w_o,
-                grad_b_o,
-                grad_ln2_w,
-                grad_ln2_b,
-                grad_w_ff1,
-                grad_b_ff1,
-                grad_w_ff2,
-                grad_b_ff2,
-            ]
-        )
+        block_grads = [
+            grad_ln1_w,
+            grad_ln1_b,
+            grad_w_qkv,
+            grad_b_qkv,
+            grad_w_o,
+            grad_b_o,
+            grad_ln2_w,
+            grad_ln2_b,
+        ]
+        for grad_w, grad_b in zip(grad_ws, grad_bs):
+            block_grads.append(grad_w)
+            block_grads.append(grad_b)
+        grads_blocks.append(block_grads)
 
     grads_blocks.reverse()
-    # tokens = concat(class, embedded) + positions
     grad_positions = np.sum(grad_tokens, axis=0, keepdims=True)
     grad_class_token = np.sum(grad_tokens[:, :1, :], axis=0, keepdims=True)
     grad_embedded = grad_tokens[:, 1:, :]

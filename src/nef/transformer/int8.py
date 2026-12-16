@@ -10,6 +10,7 @@ from nef.convert.int8 import quantize_matrix
 from nef.nn.activations import softmax
 from nef.nn.loss import mean_cross_entropy
 from nef.transformer.attention import merge_heads, split_heads
+from nef.transformer.ffn import dense_ffn
 from nef.transformer.model import (
     BlockParameters,
     D_MODEL,
@@ -86,9 +87,14 @@ def quantize_linear(weight: Array, bias: Array) -> QuantizedLinear:
 
 
 def quantize_transformer(params: TransformerParameters) -> TransformerInt8:
-    """Quantize every dense 2-D weight. Biases and LayerNorm stay float."""
+    """Quantize every dense 2-D weight. Biases and LayerNorm stay float.
+
+    Expects dense two-map FFNs. Factored low-rank nets are out of this path.
+    """
     blocks = []
     for block in params.blocks:
+        if len(block.ffn.weights) != 2:
+            raise ValueError("quantize_transformer expects dense two-map FFNs")
         blocks.append(
             QuantizedBlock(
                 ln1_weight=np.array(block.ln1_weight, copy=True),
@@ -97,8 +103,8 @@ def quantize_transformer(params: TransformerParameters) -> TransformerInt8:
                 out=quantize_linear(block.w_o, block.b_o),
                 ln2_weight=np.array(block.ln2_weight, copy=True),
                 ln2_bias=np.array(block.ln2_bias, copy=True),
-                ff1=quantize_linear(block.w_ff1, block.b_ff1),
-                ff2=quantize_linear(block.w_ff2, block.b_ff2),
+                ff1=quantize_linear(block.ffn.weights[0], block.ffn.biases[0]),
+                ff2=quantize_linear(block.ffn.weights[1], block.ffn.biases[1]),
             )
         )
     return TransformerInt8(
@@ -126,10 +132,12 @@ def dequantize_transformer(network: TransformerInt8) -> TransformerParameters:
                 b_o=np.array(block.out.bias, copy=True),
                 ln2_weight=np.array(block.ln2_weight, copy=True),
                 ln2_bias=np.array(block.ln2_bias, copy=True),
-                w_ff1=block.ff1.dequant_weight(),
-                b_ff1=np.array(block.ff1.bias, copy=True),
-                w_ff2=block.ff2.dequant_weight(),
-                b_ff2=np.array(block.ff2.bias, copy=True),
+                ffn=dense_ffn(
+                    block.ff1.dequant_weight(),
+                    np.array(block.ff1.bias, copy=True),
+                    block.ff2.dequant_weight(),
+                    np.array(block.ff2.bias, copy=True),
+                ),
             )
         )
     return TransformerParameters(

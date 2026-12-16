@@ -1,4 +1,4 @@
-"""FFN prune, FFN low-rank, INT8 dequant/scaled, and short recovery for the transformer."""
+"""FFN prune, explicit FFN factors, INT8 dequant/scaled, and short recovery."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from nef.convert.int8 import quantize_matrix
+from nef.transformer.ffn import assert_no_gelu_between_paired_factors, dense_ffn, factor_ffn
 from nef.transformer.int8 import TransformerInt8, dequantize_transformer, quantize_transformer
 from nef.transformer.model import (
     BlockParameters,
@@ -39,12 +40,16 @@ class TransformerConfiguration:
 
 
 def prune_ffn(params: TransformerParameters, fraction: float) -> TransformerParameters:
-    """Shrink every FFN hidden width. Attention width is unchanged."""
+    """Shrink every dense FFN hidden width. Attention width is unchanged."""
     if not 0.0 <= fraction < 1.0:
         raise ValueError(f"fraction must lie in [0, 1), got {fraction}")
     blocks = []
     for block in params.blocks:
-        scores = np.linalg.norm(block.w_ff2, axis=0)
+        if len(block.ffn.weights) != 2:
+            raise ValueError("prune_ffn expects dense two-map FFNs")
+        w_ff1, w_ff2 = block.ffn.weights
+        b_ff1, b_ff2 = block.ffn.biases
+        scores = np.linalg.norm(w_ff2, axis=0)
         keep = _units_to_keep(scores, fraction)
         blocks.append(
             BlockParameters(
@@ -56,29 +61,31 @@ def prune_ffn(params: TransformerParameters, fraction: float) -> TransformerPara
                 b_o=np.array(block.b_o, copy=True),
                 ln2_weight=np.array(block.ln2_weight, copy=True),
                 ln2_bias=np.array(block.ln2_bias, copy=True),
-                w_ff1=np.array(block.w_ff1[keep], copy=True),
-                b_ff1=np.array(block.b_ff1[keep], copy=True),
-                w_ff2=np.array(block.w_ff2[:, keep], copy=True),
-                b_ff2=np.array(block.b_ff2, copy=True),
+                ffn=dense_ffn(
+                    np.array(w_ff1[keep], copy=True),
+                    np.array(b_ff1[keep], copy=True),
+                    np.array(w_ff2[:, keep], copy=True),
+                    np.array(b_ff2, copy=True),
+                ),
             )
         )
     return _replace_blocks(params, tuple(blocks))
 
 
 def low_rank_ffn(params: TransformerParameters, fraction: float) -> TransformerParameters:
-    """Replace each FFN matrix by its truncated-SVD reconstruction.
+    """Replace each dense FFN with explicit thin SVD factors.
 
-    Rank is ``max(1, floor(fraction * min(out, in)))``. The forward graph
-    stays two FFN matmuls with GELU between them; the stored matrices are the
-    reconstructed dense maps at that numerical rank. Explicit thin factors
-    (and FLOP counts that use ``2*r*(in+out)``) are a follow-on.
+    Rank is ``max(1, floor(fraction * min(out, in)))``. GELU stays only after
+    the expand pair. FLOPs count the thin matmuls that actually run.
     """
     if not 0.0 < fraction <= 1.0:
         raise ValueError(f"fraction must lie in (0, 1], got {fraction}")
     blocks = []
     for block in params.blocks:
-        w1 = _truncate(block.w_ff1, fraction)
-        w2 = _truncate(block.w_ff2, fraction)
+        if len(block.ffn.weights) != 2:
+            raise ValueError("low_rank_ffn expects dense two-map FFNs")
+        factored = factor_ffn(block.ffn, fraction)
+        assert_no_gelu_between_paired_factors(factored)
         blocks.append(
             BlockParameters(
                 ln1_weight=np.array(block.ln1_weight, copy=True),
@@ -89,10 +96,7 @@ def low_rank_ffn(params: TransformerParameters, fraction: float) -> TransformerP
                 b_o=np.array(block.b_o, copy=True),
                 ln2_weight=np.array(block.ln2_weight, copy=True),
                 ln2_bias=np.array(block.ln2_bias, copy=True),
-                w_ff1=w1,
-                b_ff1=np.array(block.b_ff1, copy=True),
-                w_ff2=w2,
-                b_ff2=np.array(block.b_ff2, copy=True),
+                ffn=factored,
             )
         )
     return _replace_blocks(params, tuple(blocks))
@@ -144,7 +148,7 @@ def build_configurations(
     train_labels: Array,
     recovery_steps: int = RECOVERY_STEPS,
 ) -> list[TransformerConfiguration]:
-    """Fixed transformer grid from the specification (plus scaled INT8 rows)."""
+    """Fixed transformer grid: explicit FFN factors plus scaled INT8 rows."""
     configs = [TransformerConfiguration("baseline", baseline)]
     configs.append(
         TransformerConfiguration(
@@ -221,16 +225,6 @@ def _units_to_keep(scores: Array, fraction: float) -> Array:
     order = np.argsort(scores)
     dropped = set(order[:remove].tolist())
     return np.asarray([index for index in range(width) if index not in dropped], dtype=np.int64)
-
-
-def _truncate(weight: Array, fraction: float) -> Array:
-    out_features, in_features = weight.shape
-    full_rank = min(out_features, in_features)
-    rank = max(1, int(np.floor(fraction * full_rank)))
-    if rank >= full_rank:
-        return np.array(weight, copy=True)
-    left, singular, right = np.linalg.svd(weight, full_matrices=False)
-    return (left[:, :rank] * singular[:rank]) @ right[:rank, :]
 
 
 def _replace_blocks(

@@ -39,9 +39,23 @@ export type GpuProbe = {
   measured: boolean
 }
 
+export type TransformerRow = {
+  name: string
+  accuracy: number
+  flops: number
+  bytes: number
+  p50Ms: number
+  throughput: number
+  chosen?: boolean
+}
+
 export const FLOOR = 0.8739
 export const BASELINE_ACCURACY = 0.8827
 export const CHOSEN = 'prune 30% + recover'
+
+export const TRANSFORMER_FLOOR = 0.8657
+export const TRANSFORMER_BASELINE = 0.8744
+export const TRANSFORMER_CHOSEN = 'ffn prune 30% + recover'
 
 /** Published probe from the cloud host. Replace when a CUDA run lands. */
 export const gpuProbe: GpuProbe = {
@@ -108,4 +122,24 @@ export const runtimeRows: RuntimeRow[] = [
   { name: 'prune 20% + low-rank 0.5 + recover', accuracy: 0.8429, flops: 99154, bytes: 398592, numpyThroughput: 392218.1, torchThroughput: 521497.1 },
   { name: 'int8 of prune 20% + recover', accuracy: 0.8853, flops: 173256, bytes: 89268, numpyThroughput: 290633.4, torchThroughput: 440255.7 },
   { name: 'int8 of low-rank 0.5 + recover', accuracy: 0.8468, flops: 129764, bytes: 69730, numpyThroughput: 356922.5, torchThroughput: 471343.3 },
+]
+
+export const transformerRows: TransformerRow[] = [
+  { name: 'baseline', accuracy: 0.8744, flops: 2477824, bytes: 576592, p50Ms: 22.242, throughput: 2864.2 },
+  { name: 'int8 dequant', accuracy: 0.8742, flops: 2477824, bytes: 576592, p50Ms: 22.337, throughput: 2860.8 },
+  { name: 'int8 scaled', accuracy: 0.8742, flops: 2477824, bytes: 99168, p50Ms: 23.181, throughput: 2753.2 },
+  { name: 'ffn prune 10%', accuracy: 0.8713, flops: 2373376, bytes: 551824, p50Ms: 20.562, throughput: 3108.1 },
+  { name: 'ffn prune 10% + recover', accuracy: 0.8744, flops: 2373376, bytes: 551824, p50Ms: 20.221, throughput: 3161.5 },
+  { name: 'ffn prune 20%', accuracy: 0.8628, flops: 2260224, bytes: 524992, p50Ms: 18.87, throughput: 3386.1 },
+  { name: 'ffn prune 20% + recover', accuracy: 0.8729, flops: 2260224, bytes: 524992, p50Ms: 18.994, throughput: 3360.4 },
+  { name: 'ffn prune 30%', accuracy: 0.8547, flops: 2147072, bytes: 498160, p50Ms: 17.049, throughput: 3748.1 },
+  { name: 'ffn prune 30% + recover', accuracy: 0.8688, flops: 2147072, bytes: 498160, p50Ms: 17.022, throughput: 3753.4, chosen: true },
+  { name: 'ffn low-rank 0.5', accuracy: 0.8612, flops: 2199296, bytes: 512080, p50Ms: 22.148, throughput: 2885.9 },
+  { name: 'ffn low-rank 0.5 + recover', accuracy: 0.8667, flops: 2199296, bytes: 512080, p50Ms: 22.461, throughput: 2842.0 },
+  { name: 'ffn low-rank 0.25', accuracy: 0.7761, flops: 1781504, bytes: 413264, p50Ms: 22.236, throughput: 2850.3 },
+  { name: 'ffn low-rank 0.25 + recover', accuracy: 0.8628, flops: 1781504, bytes: 413264, p50Ms: 21.878, throughput: 2895.2 },
+  { name: 'ffn prune 20% + low-rank 0.5', accuracy: 0.8530, flops: 2090496, bytes: 486080, p50Ms: 19.021, throughput: 3360.8 },
+  { name: 'ffn prune 20% + low-rank 0.5 + recover', accuracy: 0.8658, flops: 2090496, bytes: 486080, p50Ms: 19.221, throughput: 3314.5 },
+  { name: 'int8 of ffn prune 20% + recover', accuracy: 0.8730, flops: 2260224, bytes: 524992, p50Ms: 18.78, throughput: 3397.7 },
+  { name: 'int8 scaled of ffn prune 20% + recover', accuracy: 0.8730, flops: 2260224, bytes: 91968, p50Ms: 19.591, throughput: 3259.7 },
 ]
