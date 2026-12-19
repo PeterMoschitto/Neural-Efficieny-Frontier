@@ -1,6 +1,6 @@
 # Neural Efficiency Frontier web review
 
-A small Vite React app that presents the published Fashion-MNIST measurements: the version-1 frontier choice, the one-layer tolerance table, the NumPy versus PyTorch runtime checks, the patch transformer frontier, and the one-site transformer sensitivity table.
+A small Vite React app that presents the published Fashion-MNIST measurements: the version-1 frontier choice, the one-layer tolerance table, the NumPy versus PyTorch runtime checks, the patch transformer frontier, the one-site transformer sensitivity table, and the dual-kernel check of those sensitivity labels.
 
 ```bash
 cd web

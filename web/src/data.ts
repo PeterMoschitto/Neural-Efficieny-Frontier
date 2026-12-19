@@ -37,6 +37,15 @@ export type TransformerSensitivityPair = {
   label: 'high' | 'medium' | 'low'
 }
 
+export type TransformerSensitivityRuntimeRow = {
+  name: string
+  accuracy: number
+  numpyThroughput: number
+  torchThroughput: number
+  numpyLabel: string
+  torchLabel: string
+}
+
 export type LongerRecoveryRow = {
   name: string
   accuracy: number
@@ -227,6 +236,26 @@ export const transformerSensitivityPairs: TransformerSensitivityPair[] = [
   { site: 'block 1 ffn', cut: '30%', plain: 0.8744, recovered: 0.8722, throughput: 3233.6, label: 'high' },
   { site: 'block 0 heads', cut: 'drop 1', plain: 0.8275, recovered: 0.8644, throughput: 2873.4, label: 'low' },
   { site: 'block 1 heads', cut: 'drop 1', plain: 0.8516, recovered: 0.8678, throughput: 2917.4, label: 'medium' },
+]
+
+export const transformerSensitivityRuntimeRows: TransformerSensitivityRuntimeRow[] = [
+  { name: 'baseline', accuracy: 0.8744, numpyThroughput: 2894.0, torchThroughput: 9663.0, numpyLabel: '', torchLabel: '' },
+  { name: 'block 0 ffn prune 10%', accuracy: 0.8709, numpyThroughput: 2970.0, torchThroughput: 10017.9, numpyLabel: 'high', torchLabel: 'high' },
+  { name: 'block 0 ffn prune 10% + recover', accuracy: 0.8728, numpyThroughput: 3035.1, torchThroughput: 10003.5, numpyLabel: 'high', torchLabel: 'high' },
+  { name: 'block 0 ffn prune 20%', accuracy: 0.8640, numpyThroughput: 3121.9, torchThroughput: 9952.3, numpyLabel: 'medium', torchLabel: 'medium' },
+  { name: 'block 0 ffn prune 20% + recover', accuracy: 0.8727, numpyThroughput: 3151.3, torchThroughput: 10302.3, numpyLabel: 'medium', torchLabel: 'medium' },
+  { name: 'block 0 ffn prune 30%', accuracy: 0.8529, numpyThroughput: 3295.9, torchThroughput: 10388.2, numpyLabel: 'medium', torchLabel: 'medium' },
+  { name: 'block 0 ffn prune 30% + recover', accuracy: 0.8691, numpyThroughput: 3292.8, torchThroughput: 10398.6, numpyLabel: 'medium', torchLabel: 'medium' },
+  { name: 'block 1 ffn prune 10%', accuracy: 0.8748, numpyThroughput: 2974.3, torchThroughput: 9956.4, numpyLabel: 'high', torchLabel: 'high' },
+  { name: 'block 1 ffn prune 10% + recover', accuracy: 0.8721, numpyThroughput: 2991.9, torchThroughput: 9810.3, numpyLabel: 'high', torchLabel: 'high' },
+  { name: 'block 1 ffn prune 20%', accuracy: 0.8747, numpyThroughput: 3088.9, torchThroughput: 10195.9, numpyLabel: 'high', torchLabel: 'high' },
+  { name: 'block 1 ffn prune 20% + recover', accuracy: 0.8742, numpyThroughput: 3123.0, torchThroughput: 10321.6, numpyLabel: 'high', torchLabel: 'high' },
+  { name: 'block 1 ffn prune 30%', accuracy: 0.8744, numpyThroughput: 3227.0, torchThroughput: 10293.4, numpyLabel: 'high', torchLabel: 'high' },
+  { name: 'block 1 ffn prune 30% + recover', accuracy: 0.8722, numpyThroughput: 3241.1, torchThroughput: 10551.1, numpyLabel: 'high', torchLabel: 'high' },
+  { name: 'block 0 head prune 1', accuracy: 0.8275, numpyThroughput: 2907.7, torchThroughput: 10006.3, numpyLabel: 'low', torchLabel: 'low' },
+  { name: 'block 0 head prune 1 + recover', accuracy: 0.8644, numpyThroughput: 2883.4, torchThroughput: 10191.4, numpyLabel: 'low', torchLabel: 'low' },
+  { name: 'block 1 head prune 1', accuracy: 0.8516, numpyThroughput: 2896.4, torchThroughput: 10150.6, numpyLabel: 'medium', torchLabel: 'medium' },
+  { name: 'block 1 head prune 1 + recover', accuracy: 0.8678, numpyThroughput: 2926.2, torchThroughput: 10231.5, numpyLabel: 'medium', torchLabel: 'medium' },
 ]
 
 export const longerRecoveryRuntimeRows: TransformerRuntimeRow[] = [
