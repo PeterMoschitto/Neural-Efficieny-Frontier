@@ -15,6 +15,7 @@ import {
   CHOSEN,
   FLOOR,
   block0HeadRecoveryRows,
+  block0HeadRecoveryRuntimeRows,
   TRANSFORMER_BASELINE,
   TRANSFORMER_CHOSEN,
   TRANSFORMER_FLOOR,
@@ -538,6 +539,40 @@ function App() {
                 </tbody>
               </table>
               </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                The four block-0 head recovery rows, timed again under PyTorch.
+                Both runtimes pick {TRANSFORMER_CHOSEN}. The 800-step block-0
+                row scored 0.8716 and cleared {TRANSFORMER_FLOOR}. It stayed
+                slower than that choice on both kernels. The 400-step block-0
+                row still misses the floor at 0.8644.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">NumPy /s</th>
+                    <th className="num">PyTorch /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {block0HeadRecoveryRuntimeRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={
+                        row.name === TRANSFORMER_CHOSEN ? 'chosen' : undefined
+                      }
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{formatThroughput(row.numpyThroughput)}</td>
+                      <td className="num">{formatThroughput(row.torchThroughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
             </>
           )}
 
@@ -668,7 +703,8 @@ function App() {
                 After 800 Adam steps, dropping one head in block 0 scored
                 0.8716 and cleared 0.8657. That row measured 2,877.7 examples
                 per second, slower than FFN prune 30% plus recovery at
-                3,773.2/s in the same run.
+                3,773.2/s in the same run. NumPy and PyTorch both keep that
+                ranking on the re-time.
               </p>
             </article>
             <article className="finding">

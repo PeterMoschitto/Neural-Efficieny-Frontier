@@ -18,4 +18,4 @@ The 400-step transformer report still chooses that same row. The earlier 800-ste
 
 ## What this does not say
 
-The budget stopped at 800. This run recovered only the block-0 head drop. GPU timing is still unmeasured on this host.
+The budget stopped at 800. This run recovered only the block-0 head drop. The dual-kernel re-time is [26-transformer-block0-head-recovery-runtime.md](26-transformer-block0-head-recovery-runtime.md). Both runtimes pick `ffn prune 30% + recover`. GPU timing is still unmeasured on this host.
