@@ -25,3 +25,5 @@ A fresh run also writes `experiments/runs/frontier/`, which is gitignored. The c
 [Transformer block-0 head recovery](transformer-block0-head-recovery.md) recovers the block-0 head-prune near miss for 800 Adam steps. It does not replace the 400-step transformer table. Its specification is [docs/specs/transformer-block0-head-recovery.md](../specs/transformer-block0-head-recovery.md).
 
 [Transformer block-0 head recovery PyTorch runtime](transformer-block0-head-recovery-runtime.md) times those four rows under NumPy and PyTorch in one process. Its specification is [docs/specs/transformer-block0-head-recovery-runtime.md](../specs/transformer-block0-head-recovery-runtime.md).
+
+[Transformer block-0 head plus block-1 FFN prune](transformer-block0-head-block1-ffn.md) combines the block-0 head drop with a 30% prune of the block-1 FFN. It does not replace the 400-step transformer table. Its specification is [docs/specs/transformer-block0-head-block1-ffn.md](../specs/transformer-block0-head-block1-ffn.md).

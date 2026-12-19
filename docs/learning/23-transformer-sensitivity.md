@@ -10,7 +10,7 @@ Block 1 is the tolerant FFN. Pruning 10%, 20%, or 30% of that block alone cleare
 
 Block 0 is the sensitive FFN. A 10% cut stayed above the floor. A 20% cut scored 0.8640 and needed recovery. A 30% cut scored 0.8529 and recovered to 0.8691. The published both-blocks `ffn prune 30%` row scored 0.8547 before recovery, close to the block 0 cut alone.
 
-Heads follow the same direction, with a tighter margin. One dropped head in block 1 recovered to 0.8678. One dropped head in block 0 recovered to 0.8644 and stayed under the floor. The published both-blocks `head prune 1 + recover` scored 0.8626. The 800-step recovery of that block-0 miss is [25-transformer-block0-head-recovery.md](25-transformer-block0-head-recovery.md), re-timed under PyTorch in [26-transformer-block0-head-recovery-runtime.md](26-transformer-block0-head-recovery-runtime.md).
+Heads follow the same direction, with a tighter margin. One dropped head in block 1 recovered to 0.8678. One dropped head in block 0 recovered to 0.8644 and stayed under the floor. The published both-blocks `head prune 1 + recover` scored 0.8626. The 800-step recovery of that block-0 miss is [25-transformer-block0-head-recovery.md](25-transformer-block0-head-recovery.md), re-timed under PyTorch in [26-transformer-block0-head-recovery-runtime.md](26-transformer-block0-head-recovery-runtime.md). The mixed cut with the block-1 FFN is [27-transformer-block0-head-block1-ffn.md](27-transformer-block0-head-block1-ffn.md).
 
 ## What this does not change
 

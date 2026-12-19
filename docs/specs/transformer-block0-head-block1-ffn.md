@@ -69,4 +69,4 @@ An 800-step recovery, the other mixed sites, both-blocks head prune, PyTorch re-
 
 ## Handoff
 
-Status: pinned. Measured results will land in `docs/report/transformer-block0-head-block1-ffn.md`.
+Status: executed. Measured results are in `docs/report/transformer-block0-head-block1-ffn.md`. The combined row scored 0.8277 before recovery and 0.8663 after 400 steps. The recovered row clears 0.8657 at 3257.9 examples per second and is slower than the same-run reference `ffn prune 30% + recover` at 3727.3. This run chooses `ffn prune 30% + recover`. The published transformer choice is unchanged. Decisions in this file were not changed after those scores.
