@@ -15,3 +15,5 @@ A fresh run also writes `experiments/runs/frontier/`, which is gitignored. The c
 [Transformer PyTorch runtime](transformer-pytorch-runtime.md) times the current transformer grid under NumPy and PyTorch in one process, including the head-prune plus FFN-prune combination rows. Its specification is [docs/specs/transformer-pytorch-combined-grid.md](../specs/transformer-pytorch-combined-grid.md).
 
 [Transformer longer recovery](transformer-longer-recovery.md) recovers the two 0.8626 near misses for 800 Adam steps. It does not replace the 400-step transformer table. Its specification is [docs/specs/transformer-longer-recovery.md](../specs/transformer-longer-recovery.md).
+
+[Transformer longer-recovery PyTorch runtime](transformer-longer-recovery-runtime.md) times those six rows under NumPy and PyTorch in one process. Its specification is [docs/specs/transformer-longer-recovery-runtime.md](../specs/transformer-longer-recovery-runtime.md).

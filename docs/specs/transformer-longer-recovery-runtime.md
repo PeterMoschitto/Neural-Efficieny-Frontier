@@ -58,4 +58,4 @@ A new recovery budget, the rest of the 400-step grid, GPU timing, INT8 or low-ra
 
 ## Handoff
 
-Status: pinned, not yet executed.
+Status: executed. Measured results are in `docs/report/transformer-longer-recovery-runtime.md`. Both runtimes chose **head prune 1 + ffn prune 30% + recover 800**, accuracy 0.8678. NumPy measured 3823.1 examples per second. PyTorch measured 12874.7. Decisions in this file were not changed after those scores.
