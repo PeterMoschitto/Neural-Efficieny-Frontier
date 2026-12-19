@@ -21,4 +21,4 @@ The NumPy sensitivity report, the 400-step transformer frontier, and the 800-ste
 
 ## What this does not say
 
-This host has no CUDA device. GPU timing is still unmeasured. The recovery budget stayed 400 steps. The 800-step recovery of the block-0 head miss is [25-transformer-block0-head-recovery.md](25-transformer-block0-head-recovery.md).
+This host has no CUDA device. GPU timing is still unmeasured. The recovery budget stayed 400 steps. The 800-step recovery of the block-0 head miss is [25-transformer-block0-head-recovery.md](25-transformer-block0-head-recovery.md), re-timed under PyTorch in [26-transformer-block0-head-recovery-runtime.md](26-transformer-block0-head-recovery-runtime.md).

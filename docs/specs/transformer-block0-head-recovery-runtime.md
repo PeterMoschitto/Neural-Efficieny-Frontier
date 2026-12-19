@@ -60,4 +60,4 @@ A new recovery budget, longer recovery of any other site, both-blocks head prune
 
 ## Handoff
 
-Status: pinned. Measured results will land in `docs/report/transformer-block0-head-recovery-runtime.md`.
+Status: executed. Measured results are in `docs/report/transformer-block0-head-recovery-runtime.md`. Both runtimes chose **ffn prune 30% + recover**, accuracy 0.8688. NumPy measured 3760.5 examples per second. PyTorch measured 11090.1. `block 0 head prune 1 + recover 800` scored 0.8716 and cleared 0.8657, and it stayed slower than that choice on both kernels. Decisions in this file were not changed after those scores.

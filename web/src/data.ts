@@ -265,6 +265,13 @@ export const transformerSensitivityRuntimeRows: TransformerSensitivityRuntimeRow
   { name: 'block 1 head prune 1 + recover', accuracy: 0.8678, numpyThroughput: 2926.2, torchThroughput: 10231.5, numpyLabel: 'medium', torchLabel: 'medium' },
 ]
 
+export const block0HeadRecoveryRuntimeRows: TransformerRuntimeRow[] = [
+  { name: 'baseline', accuracy: 0.8744, flops: 2477824, bytes: 576592, numpyThroughput: 2886.8, torchThroughput: 9757.0 },
+  { name: 'ffn prune 30% + recover', accuracy: 0.8688, flops: 2147072, bytes: 498160, numpyThroughput: 3760.5, torchThroughput: 11090.1 },
+  { name: 'block 0 head prune 1 + recover', accuracy: 0.8644, flops: 2320064, bytes: 543440, numpyThroughput: 2912.2, torchThroughput: 10402.1 },
+  { name: 'block 0 head prune 1 + recover 800', accuracy: 0.8716, flops: 2320064, bytes: 543440, numpyThroughput: 2849.5, torchThroughput: 10056.3 },
+]
+
 export const longerRecoveryRuntimeRows: TransformerRuntimeRow[] = [
   { name: 'baseline', accuracy: 0.8744, flops: 2477824, bytes: 576592, numpyThroughput: 2866.6, torchThroughput: 9902.7 },
   { name: 'ffn prune 30% + recover', accuracy: 0.8688, flops: 2147072, bytes: 498160, numpyThroughput: 3737.8, torchThroughput: 11352.7 },
