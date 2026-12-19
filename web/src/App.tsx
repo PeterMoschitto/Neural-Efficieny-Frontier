@@ -20,6 +20,7 @@ import {
   mixedSiteRuntimeRows,
   sameBlockRows,
   sameBlockRuntimeRows,
+  block0SameBlockRows,
   TRANSFORMER_BASELINE,
   TRANSFORMER_CHOSEN,
   TRANSFORMER_FLOOR,
@@ -501,6 +502,41 @@ function App() {
                 </tbody>
               </table>
               </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                A separate run combined the block-0 head drop with a 30% prune
+                of the block-0 FFN. After 400 recovery steps the combination
+                scored 0.8648 and still missed {TRANSFORMER_FLOOR}. This table
+                still chooses {TRANSFORMER_CHOSEN}.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">FLOPs</th>
+                    <th className="num">Bytes</th>
+                    <th className="num">p50 ms</th>
+                    <th className="num">Throughput /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {block0SameBlockRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={row.chosen ? 'chosen' : undefined}
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{row.flops.toLocaleString('en-US')}</td>
+                      <td className="num">{row.bytes.toLocaleString('en-US')}</td>
+                      <td className="num">{row.p50Ms.toFixed(3)}</td>
+                      <td className="num">{formatThroughput(row.throughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
             </>
           )}
 
@@ -867,6 +903,14 @@ function App() {
                 clears 0.8657 at 3,288.3 examples per second, slower than FFN
                 prune 30% plus recovery at 3,761.6/s in the same run. NumPy and
                 PyTorch both keep that ranking on the re-time.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>The block-0 same-block cut misses the floor</h3>
+              <p>
+                Dropping one head in block 0 and pruning 30% of the block-0 FFN
+                scored 0.8079, then 0.8648 after 400 recovery steps. That still
+                misses 0.8657. The choice stays FFN prune 30% plus recovery.
               </p>
             </article>
             <article className="finding">
