@@ -20,9 +20,10 @@ from nef.bench.protocol import (
 from nef.frontier.select import pareto_frontier, select_under_floor
 from nef.train import split_train_validation
 from nef.data.fashion_mnist import load_fashion_mnist
-from nef.transformer.convert import TransformerConfiguration, build_configurations
+from nef.transformer.convert import TransformerConfiguration, build_configurations, prune_ffn
 from nef.transformer.int8 import loss_and_accuracy_scaled, predict_scaled, stored_bytes_int8
 from nef.transformer.model import (
+    block_n_heads,
     count_parameters,
     dominant_flops,
     loss_and_accuracy,
@@ -108,7 +109,7 @@ def render_report(
         "",
         "This note times a tiny Fashion-MNIST patch transformer and its conversions under the same quality-floor rule as version 1.",
         "",
-        "The architecture specification is `docs/specs/transformer.md`. Low-rank FFN rows follow `docs/specs/transformer-ffn-factors.md` (explicit thin factors). Scaled INT8 is `docs/specs/transformer-int8-scaled.md`. Head prune is `docs/specs/transformer-head-prune.md`. Quality is test accuracy relative to this transformer's own baseline, not the MLP's 0.8827.",
+        "The architecture specification is `docs/specs/transformer.md`. Low-rank FFN rows follow `docs/specs/transformer-ffn-factors.md` (explicit thin factors). Scaled INT8 is `docs/specs/transformer-int8-scaled.md`. Head prune is `docs/specs/transformer-head-prune.md`. Head prune combined with FFN prune is `docs/specs/transformer-head-ffn-prune.md`. Quality is test accuracy relative to this transformer's own baseline, not the MLP's 0.8827.",
         "",
         "## Protocol",
         "",
@@ -148,7 +149,7 @@ def render_report(
             "",
             "## Reading",
             "",
-            "INT8 scaled stores int8 codes plus per-channel float scales. On this float64 NumPy CPU path it is an accounting and numerical check, not a latency win over dequant: both still multiply float activations. Explicit half-rank FFN factors cut theoretical FLOPs and bytes, but measured throughput stays near baseline. Dropping one head cuts FLOPs (2,477,824 → 2,162,304) but recovery stops at 0.8626, just under the 0.8657 floor, and throughput stays near 2,960/s. Dropping two heads recovers only to 0.8466. Structured FFN prune plus recovery remains the throughput winner under the floor.",
+            "INT8 scaled stores int8 codes plus per-channel float scales. On this float64 NumPy CPU path it is an accounting and numerical check, not a latency win over dequant: both still multiply float activations. Explicit half-rank FFN factors cut theoretical FLOPs and bytes, but measured throughput stays near baseline. Dropping one head and recovering stops at 0.8626, just under the 0.8657 floor. Combining that head drop with FFN prune 30% is faster after recovery (3,852.4/s) and lands at the same 0.8626, still under the floor. Combining two dropped heads with FFN prune 30% recovers only to 0.8423. Structured FFN prune plus recovery remains the throughput winner under the floor.",
             "",
             "## Limitations",
             "",
@@ -156,7 +157,7 @@ def render_report(
             "Low-rank FFN executes explicit thin factors with GELU only after the expand pair. "
             "Head prune keeps residual width 64 and head width 16. "
             "The MLP version-1 report is a separate measurement. "
-            "The dual-kernel re-time of this grid is `docs/report/transformer-pytorch-runtime.md`.",
+            "The dual-kernel note `docs/report/transformer-pytorch-runtime.md` times the grid before these combination rows.",
             "",
         ]
     )
@@ -182,6 +183,24 @@ def write_csv(path: Path, rows: list[Measurement]) -> None:
             writer.writerow({field: getattr(row, field) for field in fields})
 
 
+def _require_combined_shapes(baseline, configs: list[TransformerConfiguration]) -> None:
+    """Fail the run if a combination row did not shrink both maps."""
+    expected_ffn = prune_ffn(baseline, 0.3).blocks[0].ffn.weights[0].shape[0]
+    for config in configs:
+        if "ffn prune 30%" not in config.name or not config.name.startswith("head prune"):
+            continue
+        n_drop = 1 if config.name.startswith("head prune 1") else 2
+        for block in config.params.blocks:
+            if block_n_heads(block) != 4 - n_drop:
+                raise SystemExit(f"{config.name} kept the wrong head count")
+            if block.w_qkv.shape[0] == 192:
+                raise SystemExit(f"{config.name} still has the baseline QKV width")
+            if block.ffn.weights[0].shape[0] != expected_ffn:
+                raise SystemExit(f"{config.name} FFN width is not the 30% prune width")
+            if block.w_o.shape[0] != 64:
+                raise SystemExit(f"{config.name} changed residual width")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Benchmark the transformer conversion grid.")
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
@@ -205,10 +224,12 @@ def main(argv: list[str] | None = None) -> None:
 
     dataset = load_fashion_mnist(args.data_dir)
     trained = load_checkpoint(args.checkpoint)
-    baseline_accuracy = trained.test_accuracy
-    if baseline_accuracy <= 0.0:
-        _loss, baseline_accuracy = loss_and_accuracy(
-            dataset.test_images, dataset.test_labels, trained.params
+    _loss, baseline_accuracy = loss_and_accuracy(
+        dataset.test_images, dataset.test_labels, trained.params
+    )
+    if abs(baseline_accuracy - 0.8744) > 0.0001:
+        raise SystemExit(
+            f"transformer baseline accuracy {baseline_accuracy:.6f} is outside 0.8744 ± 0.0001"
         )
 
     train_x, train_y, _val_x, _val_y = split_train_validation(
@@ -217,6 +238,7 @@ def main(argv: list[str] | None = None) -> None:
     configs = build_configurations(
         trained.params, train_x, train_y, recovery_steps=args.recovery_steps
     )
+    _require_combined_shapes(trained.params, configs)
 
     def baseline_predict(images, _params=trained.params):
         return predict(images, _params)

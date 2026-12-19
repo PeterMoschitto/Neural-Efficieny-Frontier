@@ -39,7 +39,7 @@ The first published low-rank rows stored a truncated-SVD reconstruction as one d
 
 ## Attention-head prune
 
-A head owns 16 of the concatenated Q, K, and V units and the matching columns of `W_o`. Dropping a head shrinks those maps; residual width stays 64. Spec: [transformer-head-prune.md](../specs/transformer-head-prune.md). On the measured run, dropping one head and recovering reached 0.8626, just under the 0.8657 floor, at about 2,960 examples per second.
+A head owns 16 of the concatenated Q, K, and V units and the matching columns of `W_o`. Dropping a head shrinks those maps; residual width stays 64. Spec: [transformer-head-prune.md](../specs/transformer-head-prune.md). On the measured run, dropping one head and recovering reached 0.8626, just under the 0.8657 floor. Combining that head drop with FFN prune 30% is faster after recovery and lands at the same 0.8626. Spec: [transformer-head-ffn-prune.md](../specs/transformer-head-ffn-prune.md).
 
 ## Scaled INT8
 

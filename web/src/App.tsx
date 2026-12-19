@@ -279,8 +279,8 @@ function App() {
               <p className="section-copy" style={{ marginBottom: '1rem' }}>
                 Patch transformer baseline {TRANSFORMER_BASELINE}. Floor{' '}
                 {TRANSFORMER_FLOOR}. Choice under the floor:{' '}
-                {TRANSFORMER_CHOSEN}. Low-rank rows use explicit thin FFN
-                factors.
+                {TRANSFORMER_CHOSEN}. Combining head prune with FFN prune 30%
+                is faster after recovery and still misses the floor.
               </p>
               <table>
                 <thead>
@@ -448,6 +448,14 @@ function App() {
                 NumPy and PyTorch both choose FFN prune 30% plus recovery under
                 the same 0.8657 floor. Dropping two heads is fastest on PyTorch
                 and still misses that floor.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>Combined head and FFN prune misses the floor</h3>
+              <p>
+                Dropping one head and pruning 30% of the FFN recovers to 0.8626
+                at 3,852/s, faster than the floor choice and still under 0.8657.
+                The choice stays FFN prune 30% plus recovery.
               </p>
             </article>
           </div>

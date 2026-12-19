@@ -79,7 +79,7 @@ python -m nef.transformer.train
 python -m nef.transformer.bench --quality-floor 0.99 --publish docs/report
 ```
 
-This builds a tiny 2-block, 4-head patch transformer on the same Fashion-MNIST split, freezes `experiments/runs/fashion-mnist-transformer.npz`, then times FFN prune, explicit FFN low-rank factors, INT8 dequant, INT8 scaled, attention-head prune, and recovery under a floor of 99% of that transformer's own test accuracy. Specs: [docs/specs/transformer.md](docs/specs/transformer.md), [docs/specs/transformer-ffn-factors.md](docs/specs/transformer-ffn-factors.md), [docs/specs/transformer-int8-scaled.md](docs/specs/transformer-int8-scaled.md), and [docs/specs/transformer-head-prune.md](docs/specs/transformer-head-prune.md).
+This builds a tiny 2-block, 4-head patch transformer on the same Fashion-MNIST split, freezes `experiments/runs/fashion-mnist-transformer.npz`, then times FFN prune, explicit FFN low-rank factors, INT8 dequant, INT8 scaled, attention-head prune, head prune combined with FFN prune, and recovery under a floor of 99% of that transformer's own test accuracy. Specs: [docs/specs/transformer.md](docs/specs/transformer.md), [docs/specs/transformer-ffn-factors.md](docs/specs/transformer-ffn-factors.md), [docs/specs/transformer-int8-scaled.md](docs/specs/transformer-int8-scaled.md), [docs/specs/transformer-head-prune.md](docs/specs/transformer-head-prune.md), and [docs/specs/transformer-head-ffn-prune.md](docs/specs/transformer-head-ffn-prune.md).
 
 ## Time the transformer grid under PyTorch
 

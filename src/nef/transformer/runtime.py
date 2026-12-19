@@ -301,7 +301,8 @@ def render_report(
             "A CUDA build of PyTorch may be installed and still unused. "
             "Scaled INT8 accumulates in float64; it does not claim an integer GEMM. "
             "Throughput is one run of 100 iterations, so rows a few percent apart can swap on a repeat. "
-            "The NumPy transformer report and the MLP PyTorch-runtime note are separate measurements.",
+            "The NumPy transformer report and the MLP PyTorch-runtime note are separate measurements. "
+            "This dual-kernel table is the grid before the head-prune plus FFN-prune combination rows.",
             "",
         ]
     )
