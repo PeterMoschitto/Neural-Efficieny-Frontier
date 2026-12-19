@@ -158,6 +158,14 @@ python -m nef.transformer.block0_head_block1_ffn_runtime --quality-floor 0.99 --
 
 This rebuilds the six mixed-site rows and times each one under NumPy, then PyTorch, on CPU, float64, one thread. Accuracy must match within 1e-12, and the NumPy accuracies must match the mixed-site note. The measured note is [docs/report/transformer-block0-head-block1-ffn-runtime.md](docs/report/transformer-block0-head-block1-ffn-runtime.md). Spec: [docs/specs/transformer-block0-head-block1-ffn-runtime.md](docs/specs/transformer-block0-head-block1-ffn-runtime.md).
 
+## Combine the block-1 head drop with the block-1 FFN prune
+
+```bash
+python -m nef.transformer.block1_head_block1_ffn --quality-floor 0.99 --publish docs/report
+```
+
+This keeps the frozen transformer and the 0.8657 floor. It drops one head in block 1, prunes 30% of the block-1 FFN, and recovers for 400 steps. The measured note is [docs/report/transformer-block1-head-block1-ffn.md](docs/report/transformer-block1-head-block1-ffn.md). Spec: [docs/specs/transformer-block1-head-block1-ffn.md](docs/specs/transformer-block1-head-block1-ffn.md). The 400-step transformer table is unchanged.
+
 ## Time the same grid on a CUDA device
 
 ```bash
