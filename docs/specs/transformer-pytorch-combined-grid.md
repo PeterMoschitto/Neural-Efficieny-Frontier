@@ -58,4 +58,4 @@ GPU timing, a new conversion, INT8 or low-rank of a combined net, a longer recov
 
 ## Handoff
 
-Status: pinned, not yet executed.
+Status: executed. Measured results are in `docs/report/transformer-pytorch-runtime.md`. Both runtimes chose **ffn prune 30% + recover**. Head prune 1 + ffn prune 30% + recover scored 0.8626 and was faster than that choice on both kernels, still under the floor. Decisions in this file were not changed after those scores.

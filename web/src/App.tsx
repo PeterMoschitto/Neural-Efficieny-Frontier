@@ -315,10 +315,11 @@ function App() {
           {tab === 'transformer-runtime' && (
             <div className="table-wrap">
               <p className="section-copy" style={{ marginBottom: '1rem' }}>
-                Same transformer grid, timed again under PyTorch on CPU.
-                Both runtimes pick {TRANSFORMER_CHOSEN}. Head prune 2 plus
-                recovery is fastest on PyTorch and still misses the 0.8657
-                floor at 0.8466.
+                Same transformer grid, including the head-prune plus FFN-prune
+                rows, timed again under PyTorch on CPU. Both runtimes pick{' '}
+                {TRANSFORMER_CHOSEN}. Dropping two heads and pruning 30% of the
+                FFN is the fastest PyTorch row and still misses the 0.8657
+                floor at 0.5174.
               </p>
               <table>
                 <thead>
@@ -445,9 +446,10 @@ function App() {
             <article className="finding">
               <h3>Transformer PyTorch still picks FFN prune</h3>
               <p>
-                NumPy and PyTorch both choose FFN prune 30% plus recovery under
-                the same 0.8657 floor. Dropping two heads is fastest on PyTorch
-                and still misses that floor.
+                On the current grid, NumPy and PyTorch both choose FFN prune
+                30% plus recovery under the same 0.8657 floor. The combined
+                one-head row recovers to 0.8626 and is faster than that choice
+                on both kernels, and it still misses the floor.
               </p>
             </article>
             <article className="finding">

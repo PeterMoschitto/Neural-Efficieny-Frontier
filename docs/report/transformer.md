@@ -52,4 +52,4 @@ INT8 scaled stores int8 codes plus per-channel float scales. On this float64 Num
 
 ## Limitations
 
-Float64 NumPy on CPU, one batch size. Scaled INT8 accumulates in float64; it does not claim an integer GEMM. Low-rank FFN executes explicit thin factors with GELU only after the expand pair. Head prune keeps residual width 64 and head width 16. The MLP version-1 report is a separate measurement. The dual-kernel note `docs/report/transformer-pytorch-runtime.md` times the grid before these combination rows.
+Float64 NumPy on CPU, one batch size. Scaled INT8 accumulates in float64; it does not claim an integer GEMM. Low-rank FFN executes explicit thin factors with GELU only after the expand pair. Head prune keeps residual width 64 and head width 16. The MLP version-1 report is a separate measurement. The dual-kernel note `docs/report/transformer-pytorch-runtime.md` times this same grid, including the combination rows.

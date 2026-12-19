@@ -88,7 +88,7 @@ pip install -e ".[parity]"
 python -m nef.transformer.runtime --quality-floor 0.99 --publish docs/report
 ```
 
-This reuses the published transformer conversion grid. For each configuration it scores and times NumPy, then PyTorch, on CPU, float64, one thread. Accuracy must match within 1e-12. Each runtime picks the fastest row above 99% of this transformer's own baseline. The measured note is [docs/report/transformer-pytorch-runtime.md](docs/report/transformer-pytorch-runtime.md).
+This reuses the published transformer conversion grid, including head prune combined with FFN prune. For each configuration it scores and times NumPy, then PyTorch, on CPU, float64, one thread. Accuracy must match within 1e-12. Each runtime picks the fastest row above 99% of this transformer's own baseline. The measured note is [docs/report/transformer-pytorch-runtime.md](docs/report/transformer-pytorch-runtime.md). Spec: [docs/specs/transformer-pytorch-combined-grid.md](docs/specs/transformer-pytorch-combined-grid.md).
 
 ## Time the same grid on a CUDA device
 
