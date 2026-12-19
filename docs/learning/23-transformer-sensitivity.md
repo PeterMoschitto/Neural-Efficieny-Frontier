@@ -1,0 +1,17 @@
+# Which transformer site can shrink
+
+The published transformer grid prunes both FFN blocks together, and it drops the same head count in both blocks. Under the 0.8657 floor that grid chose `ffn prune 30% + recover`. This measurement changes one site and leaves the other block as it was in the frozen checkpoint.
+
+The specification is [docs/specs/transformer-sensitivity.md](../specs/transformer-sensitivity.md). The numbers are [the transformer-sensitivity report](../report/transformer-sensitivity.md).
+
+## What the split showed
+
+Block 1 is the tolerant FFN. Pruning 10%, 20%, or 30% of that block alone cleared 0.8657 with no recovery. At 30% the unrecovered row scored 0.8744, matching the baseline, at 3,244.5 examples per second.
+
+Block 0 is the sensitive FFN. A 10% cut stayed above the floor. A 20% cut scored 0.8640 and needed recovery. A 30% cut scored 0.8529 and recovered to 0.8691. The published both-blocks `ffn prune 30%` row scored 0.8547 before recovery, close to the block 0 cut alone.
+
+Heads follow the same direction, with a tighter margin. One dropped head in block 1 recovered to 0.8678. One dropped head in block 0 recovered to 0.8644 and stayed under the floor. The published both-blocks `head prune 1 + recover` scored 0.8626.
+
+## What this does not change
+
+A one-site row that clears the floor is not a new frontier choice. `block 1 ffn prune 30%` is slower than the published both-blocks choice. The 400-step transformer table and the 800-step notes are unchanged. Recovery stayed at 400 steps. GPU timing is still unmeasured on this host.
