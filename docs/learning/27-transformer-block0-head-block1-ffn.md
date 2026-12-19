@@ -20,4 +20,4 @@ The 400-step transformer report still chooses that same row. The sensitivity lab
 
 ## What this does not say
 
-Recovery stayed at 400 steps. The other mixed sites were not timed. GPU timing is still unmeasured on this host.
+Recovery stayed at 400 steps. The other mixed sites were not timed. The dual-kernel re-time is [28-transformer-block0-head-block1-ffn-runtime.md](28-transformer-block0-head-block1-ffn-runtime.md). GPU timing is still unmeasured on this host.

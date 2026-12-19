@@ -17,6 +17,7 @@ import {
   block0HeadRecoveryRows,
   block0HeadRecoveryRuntimeRows,
   mixedSiteRows,
+  mixedSiteRuntimeRows,
   TRANSFORMER_BASELINE,
   TRANSFORMER_CHOSEN,
   TRANSFORMER_FLOOR,
@@ -610,6 +611,39 @@ function App() {
                 </tbody>
               </table>
               </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                The six mixed-site rows, timed again under PyTorch. Both
+                runtimes pick {TRANSFORMER_CHOSEN}. The recovered combination
+                scored 0.8663 and cleared {TRANSFORMER_FLOOR}. It stayed slower
+                than that choice on both kernels.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">NumPy /s</th>
+                    <th className="num">PyTorch /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {mixedSiteRuntimeRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={
+                        row.name === TRANSFORMER_CHOSEN ? 'chosen' : undefined
+                      }
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{formatThroughput(row.numpyThroughput)}</td>
+                      <td className="num">{formatThroughput(row.torchThroughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
             </>
           )}
 
@@ -750,7 +784,8 @@ function App() {
                 Dropping one head in block 0 and pruning 30% of the block-1 FFN
                 scored 0.8277, then 0.8663 after 400 recovery steps. That
                 clears 0.8657 at 3,257.9 examples per second, slower than FFN
-                prune 30% plus recovery at 3,727.3/s in the same run.
+                prune 30% plus recovery at 3,727.3/s in the same run. NumPy and
+                PyTorch both keep that ranking on the re-time.
               </p>
             </article>
             <article className="finding">
