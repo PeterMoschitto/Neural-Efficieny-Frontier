@@ -22,6 +22,7 @@ import {
   gpuProbe,
   layerPairs,
   longerRecoveryRows,
+  longerRecoveryRuntimeRows,
   runtimeRows,
   transformerRows,
   transformerRuntimeRows,
@@ -277,13 +278,14 @@ function App() {
           )}
 
           {tab === 'transformer' && (
-            <div className="table-wrap">
+            <>
               <p className="section-copy" style={{ marginBottom: '1rem' }}>
                 Patch transformer baseline {TRANSFORMER_BASELINE}. Floor{' '}
                 {TRANSFORMER_FLOOR}. Choice under the floor:{' '}
                 {TRANSFORMER_CHOSEN}. Combining head prune with FFN prune 30%
                 is faster after recovery and still misses the floor.
               </p>
+              <div className="table-wrap">
               <table>
                 <thead>
                   <tr>
@@ -311,12 +313,14 @@ function App() {
                   ))}
                 </tbody>
               </table>
+              </div>
               <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
                 A separate 800-step run recovered the two rows that stopped at
                 0.8626. Both cleared {TRANSFORMER_FLOOR}. The fastest row in
                 that run is {TRANSFORMER_LONGER_CHOSEN}. The 400-step table
                 above is unchanged.
               </p>
+              <div className="table-wrap">
               <table>
                 <thead>
                   <tr>
@@ -344,11 +348,12 @@ function App() {
                   ))}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </>
           )}
 
           {tab === 'transformer-runtime' && (
-            <div className="table-wrap">
+            <>
               <p className="section-copy" style={{ marginBottom: '1rem' }}>
                 Same transformer grid, including the head-prune plus FFN-prune
                 rows, timed again under PyTorch on CPU. Both runtimes pick{' '}
@@ -356,6 +361,7 @@ function App() {
                 FFN is the fastest PyTorch row and still misses the 0.8657
                 floor at 0.5174.
               </p>
+              <div className="table-wrap">
               <table>
                 <thead>
                   <tr>
@@ -381,7 +387,42 @@ function App() {
                   ))}
                 </tbody>
               </table>
-            </div>
+              </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                The six 800-step rows, timed again under PyTorch. Both runtimes
+                pick {TRANSFORMER_LONGER_CHOSEN}. The 400-step table above still
+                chooses {TRANSFORMER_CHOSEN}.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">NumPy /s</th>
+                    <th className="num">PyTorch /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {longerRecoveryRuntimeRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={
+                        row.name === TRANSFORMER_LONGER_CHOSEN
+                          ? 'chosen'
+                          : undefined
+                      }
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{formatThroughput(row.numpyThroughput)}</td>
+                      <td className="num">{formatThroughput(row.torchThroughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
+            </>
           )}
 
           {tab === 'gpu' && (
@@ -498,9 +539,9 @@ function App() {
             <article className="finding">
               <h3>800 recovery steps clear the near misses</h3>
               <p>
-                After 800 Adam steps, the combined one-head row scored 0.8678
-                at 3,864.4/s and became the fastest qualifying row in that
-                NumPy run. The 400-step transformer table is unchanged.
+                After 800 Adam steps, the combined one-head row scored 0.8678.
+                NumPy and PyTorch both choose that row under the 0.8657 floor.
+                The 400-step tables still choose FFN prune 30% plus recovery.
               </p>
             </article>
           </div>

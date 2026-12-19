@@ -16,8 +16,8 @@ The 400-step rows in this same run repeated the earlier scores: 0.8626 for both 
 
 For this 800-step experiment, the fastest row at or above 0.8657 is **head prune 1 + ffn prune 30% + recover 800**.
 
-The 400-step transformer report still chooses **ffn prune 30% + recover**. That grid was not rewritten. The dual-kernel note is also a 400-step measurement. This longer budget has been timed in NumPy only.
+The 400-step transformer report still chooses **ffn prune 30% + recover**. That grid was not rewritten. The dual-kernel re-time of these 800-step rows is [22-transformer-longer-recovery-runtime.md](22-transformer-longer-recovery-runtime.md). Both runtimes choose the same 800-step combined row.
 
 ## What this does not say
 
-The budget stopped at 800. GPU timing is still unmeasured on this host. A PyTorch re-time of the 800-step rows is a separate measurement.
+The budget stopped at 800. GPU timing is still unmeasured on this host.

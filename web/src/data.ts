@@ -208,3 +208,12 @@ export const longerRecoveryRows: LongerRecoveryRow[] = [
   { name: 'head prune 1 + ffn prune 30% + recover', accuracy: 0.8626, flops: 1831552, bytes: 431856, p50Ms: 16.424, throughput: 3896.7 },
   { name: 'head prune 1 + ffn prune 30% + recover 800', accuracy: 0.8678, flops: 1831552, bytes: 431856, p50Ms: 16.547, throughput: 3864.4, chosen: true },
 ]
+
+export const longerRecoveryRuntimeRows: TransformerRuntimeRow[] = [
+  { name: 'baseline', accuracy: 0.8744, flops: 2477824, bytes: 576592, numpyThroughput: 2866.6, torchThroughput: 9902.7 },
+  { name: 'ffn prune 30% + recover', accuracy: 0.8688, flops: 2147072, bytes: 498160, numpyThroughput: 3737.8, torchThroughput: 11352.7 },
+  { name: 'head prune 1 + recover', accuracy: 0.8626, flops: 2162304, bytes: 510288, numpyThroughput: 2956.6, torchThroughput: 11260.9 },
+  { name: 'head prune 1 + recover 800', accuracy: 0.8714, flops: 2162304, bytes: 510288, numpyThroughput: 2913.5, torchThroughput: 11221.6 },
+  { name: 'head prune 1 + ffn prune 30% + recover', accuracy: 0.8626, flops: 1831552, bytes: 431856, numpyThroughput: 3871.5, torchThroughput: 13244.1 },
+  { name: 'head prune 1 + ffn prune 30% + recover 800', accuracy: 0.8678, flops: 1831552, bytes: 431856, numpyThroughput: 3823.1, torchThroughput: 12874.7 },
+]
