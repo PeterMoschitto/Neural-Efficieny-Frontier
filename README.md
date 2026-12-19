@@ -81,6 +81,15 @@ python -m nef.transformer.bench --quality-floor 0.99 --publish docs/report
 
 This builds a tiny 2-block, 4-head patch transformer on the same Fashion-MNIST split, freezes `experiments/runs/fashion-mnist-transformer.npz`, then times FFN prune, explicit FFN low-rank factors, INT8 dequant, INT8 scaled, attention-head prune, and recovery under a floor of 99% of that transformer's own test accuracy. Specs: [docs/specs/transformer.md](docs/specs/transformer.md), [docs/specs/transformer-ffn-factors.md](docs/specs/transformer-ffn-factors.md), [docs/specs/transformer-int8-scaled.md](docs/specs/transformer-int8-scaled.md), and [docs/specs/transformer-head-prune.md](docs/specs/transformer-head-prune.md).
 
+## Time the transformer grid under PyTorch
+
+```bash
+pip install -e ".[parity]"
+python -m nef.transformer.runtime --quality-floor 0.99 --publish docs/report
+```
+
+This reuses the published transformer conversion grid. For each configuration it scores and times NumPy, then PyTorch, on CPU, float64, one thread. Accuracy must match within 1e-12. Each runtime picks the fastest row above 99% of this transformer's own baseline. The measured note is [docs/report/transformer-pytorch-runtime.md](docs/report/transformer-pytorch-runtime.md).
+
 ## Time the same grid on a CUDA device
 
 ```bash
