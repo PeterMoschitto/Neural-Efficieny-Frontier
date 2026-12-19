@@ -13,8 +13,8 @@ from nef.transformer.attention import merge_heads, split_heads
 from nef.transformer.ffn import dense_ffn
 from nef.transformer.model import (
     BlockParameters,
+    D_HEAD,
     D_MODEL,
-    N_HEADS,
     SEQ_LEN,
     TransformerParameters,
 )
@@ -186,7 +186,8 @@ def predict_scaled(images: Array, network: TransformerInt8) -> Array:
     for block in network.blocks:
         d_model = block.out.codes.shape[0]
         normed, _mean, _inv = layer_norm(current, block.ln1_weight, block.ln1_bias)
-        attended = _attention_scaled(normed, block.qkv, block.out, N_HEADS)
+        n_heads = int(block.out.codes.shape[1]) // D_HEAD
+        attended = _attention_scaled(normed, block.qkv, block.out, n_heads)
         current = current + attended
         normed2, _mean2, _inv2 = layer_norm(current, block.ln2_weight, block.ln2_bias)
         flat = normed2.reshape(batch * SEQ_LEN, d_model)
@@ -223,15 +224,16 @@ def _attention_scaled(
 ) -> Array:
     """Attention with scaled INT8 QKV and output projections."""
     batch, seq, d_model = x.shape
+    width = int(qkv.codes.shape[0] // 3)
     flat = x.reshape(batch * seq, d_model)
-    qkv_out = scaled_linear(flat, qkv).reshape(batch, seq, 3, d_model)
+    qkv_out = scaled_linear(flat, qkv).reshape(batch, seq, 3, width)
     q = split_heads(qkv_out[:, :, 0, :], n_heads)
     k = split_heads(qkv_out[:, :, 1, :], n_heads)
     v = split_heads(qkv_out[:, :, 2, :], n_heads)
-    d_head = d_model // n_heads
+    d_head = width // n_heads
     scores = (q @ k.transpose(0, 1, 3, 2)) / np.sqrt(d_head)
     weights = softmax(scores.reshape(-1, seq)).reshape(batch, n_heads, seq, seq)
     combined = merge_heads(weights @ v)
-    return scaled_linear(combined.reshape(batch * seq, d_model), out).reshape(
+    return scaled_linear(combined.reshape(batch * seq, width), out).reshape(
         batch, seq, d_model
     )

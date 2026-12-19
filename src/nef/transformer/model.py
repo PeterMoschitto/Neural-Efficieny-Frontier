@@ -30,6 +30,7 @@ Array = np.ndarray
 
 D_MODEL = 64
 N_HEADS = 4
+D_HEAD = D_MODEL // N_HEADS
 N_LAYERS = 2
 D_FF = 128
 N_CLASSES = 10
@@ -256,17 +257,27 @@ def parameter_bytes(params: TransformerParameters) -> int:
     return count_parameters(params) * 8
 
 
+def block_n_heads(block: BlockParameters) -> int:
+    """Head count inferred from the concatenated attention width."""
+    width = int(block.w_o.shape[1])
+    if width % D_HEAD != 0:
+        raise ValueError(f"attention width {width} is not divisible by d_head {D_HEAD}")
+    n_heads = width // D_HEAD
+    if n_heads < 1:
+        raise ValueError("a block needs at least one attention head")
+    return n_heads
+
+
 def dominant_flops(params: TransformerParameters, batch_size: int = 1) -> int:
     """Matmul FLOPs for one example (batch_size scales linearly)."""
     seq = SEQ_LEN
     flops = N_PATCHES * 2 * params.patch_w.shape[0] * params.patch_w.shape[1]
     for block in params.blocks:
-        d_model = block.w_o.shape[0]
+        n_heads = block_n_heads(block)
         flops += seq * 2 * block.w_qkv.shape[0] * block.w_qkv.shape[1]
         flops += seq * 2 * block.w_o.shape[0] * block.w_o.shape[1]
-        d_head = d_model // N_HEADS
-        flops += N_HEADS * 2 * seq * seq * d_head
-        flops += N_HEADS * 2 * seq * seq * d_head
+        flops += n_heads * 2 * seq * seq * D_HEAD
+        flops += n_heads * 2 * seq * seq * D_HEAD
         flops += ffn_flops(block.ffn, seq)
     flops += 2 * params.classifier_w.shape[0] * params.classifier_w.shape[1]
     return int(flops * batch_size)
@@ -321,7 +332,7 @@ def forward(images: Array, params: TransformerParameters) -> ForwardCache:
         normed, mean1, inv1 = layer_norm(current, block.ln1_weight, block.ln1_bias)
         attn_ln.append((normed, mean1, inv1, current))
         attended, cache = attention_forward(
-            normed, block.w_qkv, block.b_qkv, block.w_o, block.b_o, N_HEADS
+            normed, block.w_qkv, block.b_qkv, block.w_o, block.b_o, block_n_heads(block)
         )
         attn_caches.append(cache)
         attn_out.append(attended)
@@ -428,7 +439,11 @@ def backward(cache: ForwardCache, params: TransformerParameters, labels: Array) 
         grad_attn_residual = grad_after_attn
         normed1, mean1, inv1, block_in = cache.attn_ln[layer]
         grad_w_qkv, grad_b_qkv, grad_w_o, grad_b_o, grad_norm1 = attention_backward(
-            grad_attn_out, cache.attn_caches[layer], block.w_qkv, block.w_o, N_HEADS
+            grad_attn_out,
+            cache.attn_caches[layer],
+            block.w_qkv,
+            block.w_o,
+            block_n_heads(block),
         )
         grad_ln1_w, grad_ln1_b, grad_block_from_attn = layer_norm_backward(
             block_in, block.ln1_weight, grad_norm1, mean1, inv1

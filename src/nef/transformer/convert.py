@@ -1,4 +1,4 @@
-"""FFN prune, explicit FFN factors, INT8 dequant/scaled, and short recovery."""
+"""FFN prune, head prune, explicit FFN factors, INT8 dequant/scaled, and recovery."""
 
 from __future__ import annotations
 
@@ -11,8 +11,11 @@ from nef.transformer.ffn import assert_no_gelu_between_paired_factors, dense_ffn
 from nef.transformer.int8 import TransformerInt8, dequantize_transformer, quantize_transformer
 from nef.transformer.model import (
     BlockParameters,
+    D_HEAD,
+    N_HEADS,
     TransformerParameters,
     backward,
+    block_n_heads,
     forward,
     parameter_list,
     parameters_from_list,
@@ -97,6 +100,68 @@ def low_rank_ffn(params: TransformerParameters, fraction: float) -> TransformerP
                 ln2_weight=np.array(block.ln2_weight, copy=True),
                 ln2_bias=np.array(block.ln2_bias, copy=True),
                 ffn=factored,
+            )
+        )
+    return _replace_blocks(params, tuple(blocks))
+
+
+def prune_heads(params: TransformerParameters, n_drop: int) -> TransformerParameters:
+    """Drop the lowest-scoring attention heads in every block.
+
+    Score is the L2 norm of that head's columns in ``W_o``. Residual width
+    and ``d_head`` stay 64 and 16. At least one head remains.
+    """
+    if n_drop < 1:
+        raise ValueError(f"n_drop must be at least 1, got {n_drop}")
+    blocks = []
+    for block in params.blocks:
+        n_heads = block_n_heads(block)
+        if n_heads != N_HEADS:
+            raise ValueError("prune_heads expects the baseline 4-head blocks")
+        keep_count = n_heads - n_drop
+        if keep_count < 1:
+            raise ValueError(f"cannot drop {n_drop} heads from {n_heads}")
+        scores = np.array(
+            [
+                np.linalg.norm(block.w_o[:, head * D_HEAD : (head + 1) * D_HEAD])
+                for head in range(n_heads)
+            ]
+        )
+        order = np.argsort(scores)
+        dropped = set(order[:n_drop].tolist())
+        keep = [head for head in range(n_heads) if head not in dropped]
+        q_rows, k_rows, v_rows = [], [], []
+        o_cols = []
+        width = n_heads * D_HEAD
+        for head in keep:
+            sl = slice(head * D_HEAD, (head + 1) * D_HEAD)
+            q_rows.append(block.w_qkv[sl])
+            k_rows.append(block.w_qkv[width + sl.start : width + sl.stop])
+            v_rows.append(block.w_qkv[2 * width + sl.start : 2 * width + sl.stop])
+            o_cols.append(block.w_o[:, sl])
+        q_bias = np.concatenate(
+            [block.b_qkv[head * D_HEAD : (head + 1) * D_HEAD] for head in keep]
+        )
+        k_bias = np.concatenate(
+            [block.b_qkv[width + head * D_HEAD : width + (head + 1) * D_HEAD] for head in keep]
+        )
+        v_bias = np.concatenate(
+            [
+                block.b_qkv[2 * width + head * D_HEAD : 2 * width + (head + 1) * D_HEAD]
+                for head in keep
+            ]
+        )
+        blocks.append(
+            BlockParameters(
+                ln1_weight=np.array(block.ln1_weight, copy=True),
+                ln1_bias=np.array(block.ln1_bias, copy=True),
+                w_qkv=np.concatenate(q_rows + k_rows + v_rows, axis=0),
+                b_qkv=np.concatenate([q_bias, k_bias, v_bias], axis=0),
+                w_o=np.concatenate(o_cols, axis=1),
+                b_o=np.array(block.b_o, copy=True),
+                ln2_weight=np.array(block.ln2_weight, copy=True),
+                ln2_bias=np.array(block.ln2_bias, copy=True),
+                ffn=block.ffn,
             )
         )
     return _replace_blocks(params, tuple(blocks))
@@ -214,6 +279,15 @@ def build_configurations(
             int8=prune20_int8,
         )
     )
+    for n_drop in (1, 2):
+        converted = prune_heads(baseline, n_drop)
+        configs.append(TransformerConfiguration(f"head prune {n_drop}", converted))
+        configs.append(
+            TransformerConfiguration(
+                f"head prune {n_drop} + recover",
+                recover(converted, train_images, train_labels, steps=recovery_steps),
+            )
+        )
     return configs
 
 
