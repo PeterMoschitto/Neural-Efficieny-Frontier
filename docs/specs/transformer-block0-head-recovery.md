@@ -65,4 +65,4 @@ A step count other than 800, longer recovery of any other site, both-blocks head
 
 ## Handoff
 
-Status: pinned. The run has not been executed.
+Status: executed. Measured results are in `docs/report/transformer-block0-head-recovery.md`. `block 0 head prune 1 + recover` repeated 0.8644. `block 0 head prune 1 + recover 800` scored 0.8716 at 2877.7 examples per second and cleared 0.8657. It is slower than the same-run reference `ffn prune 30% + recover` at 3773.2. This run chooses `ffn prune 30% + recover`. The published transformer choice is unchanged. Decisions in this file were not changed after those scores.

@@ -124,6 +124,14 @@ python -m nef.transformer.sensitivity_runtime --quality-floor 0.99 --publish doc
 
 This rebuilds the 17 one-site rows and times each one under NumPy, then PyTorch, on CPU, float64, one thread. Accuracy must match within 1e-12, and the NumPy accuracies must match the sensitivity note. The measured note is [docs/report/transformer-sensitivity-runtime.md](docs/report/transformer-sensitivity-runtime.md). Spec: [docs/specs/transformer-sensitivity-runtime.md](docs/specs/transformer-sensitivity-runtime.md).
 
+## Recover the block-0 head miss for 800 steps
+
+```bash
+python -m nef.transformer.block0_head_recovery --quality-floor 0.99 --publish docs/report
+```
+
+This keeps the frozen transformer and the 0.8657 floor. It re-times `ffn prune 30% + recover` at 400 steps, then recovers `block 0 head prune 1` for 400 and 800 steps. The measured note is [docs/report/transformer-block0-head-recovery.md](docs/report/transformer-block0-head-recovery.md). Spec: [docs/specs/transformer-block0-head-recovery.md](docs/specs/transformer-block0-head-recovery.md). The 400-step transformer table is unchanged.
+
 ## Time the same grid on a CUDA device
 
 ```bash

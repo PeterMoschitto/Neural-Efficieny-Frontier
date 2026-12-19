@@ -14,6 +14,7 @@ import {
   BASELINE_ACCURACY,
   CHOSEN,
   FLOOR,
+  block0HeadRecoveryRows,
   TRANSFORMER_BASELINE,
   TRANSFORMER_CHOSEN,
   TRANSFORMER_FLOOR,
@@ -386,6 +387,43 @@ function App() {
                 </tbody>
               </table>
               </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                A separate 800-step run recovered the block-0 head miss that
+                stopped at 0.8644. The 800-step row scored 0.8716 and cleared{' '}
+                {TRANSFORMER_FLOOR}. It stayed slower than ffn prune 30% plus
+                recovery in that run, so this table still chooses{' '}
+                {TRANSFORMER_CHOSEN}. The 400-step sensitivity label is
+                unchanged.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">FLOPs</th>
+                    <th className="num">Bytes</th>
+                    <th className="num">p50 ms</th>
+                    <th className="num">Throughput /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {block0HeadRecoveryRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={row.chosen ? 'chosen' : undefined}
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{row.flops.toLocaleString('en-US')}</td>
+                      <td className="num">{row.bytes.toLocaleString('en-US')}</td>
+                      <td className="num">{row.p50Ms.toFixed(3)}</td>
+                      <td className="num">{formatThroughput(row.throughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
             </>
           )}
 
@@ -622,6 +660,15 @@ function App() {
                 recovery to reach 0.8691. One dropped head in block 0 recovered
                 only to 0.8644, still under 0.8657. NumPy and PyTorch assign
                 those same labels.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>800 steps clear the block-0 head miss</h3>
+              <p>
+                After 800 Adam steps, dropping one head in block 0 scored
+                0.8716 and cleared 0.8657. That row measured 2,877.7 examples
+                per second, slower than FFN prune 30% plus recovery at
+                3,773.2/s in the same run.
               </p>
             </article>
             <article className="finding">
