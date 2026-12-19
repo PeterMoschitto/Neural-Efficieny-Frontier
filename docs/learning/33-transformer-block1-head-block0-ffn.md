@@ -20,4 +20,4 @@ The 400-step transformer report still chooses that same row. The sensitivity lab
 
 ## What this does not say
 
-An 800-step recovery of this miss was not timed. The dual-kernel re-time is a later check. GPU timing is still unmeasured on this host.
+An 800-step recovery of this miss was not timed. The dual-kernel re-time is [34-transformer-block1-head-block0-ffn-runtime.md](34-transformer-block1-head-block0-ffn-runtime.md). Both runtimes keep the miss and still choose `ffn prune 30% + recover`. GPU timing is still unmeasured on this host.

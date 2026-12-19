@@ -60,4 +60,4 @@ An 800-step recovery, both-blocks head prune, the rest of the conversion grid, G
 
 ## Handoff
 
-Status: pinned, not yet executed. Results will land in `docs/report/transformer-block1-head-block0-ffn-runtime.md` after the run. This specification is not edited to match those scores.
+Status: executed. Measured results are in `docs/report/transformer-block1-head-block0-ffn-runtime.md`. Both runtimes chose **ffn prune 30% + recover**, accuracy 0.8688. NumPy measured 3693.0 examples per second. PyTorch measured 10929.2. `block 1 head prune 1 + block 0 ffn prune 30% + recover` scored 0.8642 and still misses 0.8657 on both kernels. Decisions in this file were not changed after those scores. Recovery was not raised to 800 steps.
