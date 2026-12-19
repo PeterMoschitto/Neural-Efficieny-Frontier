@@ -110,4 +110,4 @@ A new fraction, head prune 2 of one block, low-rank or INT8 of one site, both-bl
 
 ## Handoff
 
-Status: pinned. The run has not been executed.
+Status: executed. Measured results are in `docs/report/transformer-sensitivity.md`. Block 1 FFN prune 30% scored 0.8744 with no recovery and is high. Block 0 FFN prune 30% scored 0.8529 and 0.8691 after recovery, so that pair is medium. Block 0 head prune 1 recovered to 0.8644 and is low. Block 1 head prune 1 recovered to 0.8678 and is medium. The published transformer choice is unchanged. Decisions in this file were not changed after those scores.

@@ -28,6 +28,15 @@ export type RuntimeRow = {
   torchThroughput: number
 }
 
+export type TransformerSensitivityPair = {
+  site: string
+  cut: string
+  plain: number
+  recovered: number
+  throughput: number
+  label: 'high' | 'medium' | 'low'
+}
+
 export type LongerRecoveryRow = {
   name: string
   accuracy: number
@@ -207,6 +216,17 @@ export const longerRecoveryRows: LongerRecoveryRow[] = [
   { name: 'head prune 1 + recover 800', accuracy: 0.8714, flops: 2162304, bytes: 510288, p50Ms: 21.972, throughput: 2909.9 },
   { name: 'head prune 1 + ffn prune 30% + recover', accuracy: 0.8626, flops: 1831552, bytes: 431856, p50Ms: 16.424, throughput: 3896.7 },
   { name: 'head prune 1 + ffn prune 30% + recover 800', accuracy: 0.8678, flops: 1831552, bytes: 431856, p50Ms: 16.547, throughput: 3864.4, chosen: true },
+]
+
+export const transformerSensitivityPairs: TransformerSensitivityPair[] = [
+  { site: 'block 0 ffn', cut: '10%', plain: 0.8709, recovered: 0.8728, throughput: 3017.6, label: 'high' },
+  { site: 'block 0 ffn', cut: '20%', plain: 0.864, recovered: 0.8727, throughput: 3139.4, label: 'medium' },
+  { site: 'block 0 ffn', cut: '30%', plain: 0.8529, recovered: 0.8691, throughput: 3281.8, label: 'medium' },
+  { site: 'block 1 ffn', cut: '10%', plain: 0.8748, recovered: 0.8721, throughput: 3018.8, label: 'high' },
+  { site: 'block 1 ffn', cut: '20%', plain: 0.8747, recovered: 0.8742, throughput: 3109.3, label: 'high' },
+  { site: 'block 1 ffn', cut: '30%', plain: 0.8744, recovered: 0.8722, throughput: 3233.6, label: 'high' },
+  { site: 'block 0 heads', cut: 'drop 1', plain: 0.8275, recovered: 0.8644, throughput: 2873.4, label: 'low' },
+  { site: 'block 1 heads', cut: 'drop 1', plain: 0.8516, recovered: 0.8678, throughput: 2917.4, label: 'medium' },
 ]
 
 export const longerRecoveryRuntimeRows: TransformerRuntimeRow[] = [

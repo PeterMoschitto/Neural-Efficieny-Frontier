@@ -26,6 +26,7 @@ import {
   runtimeRows,
   transformerRows,
   transformerRuntimeRows,
+  transformerSensitivityPairs,
 } from './data'
 import './index.css'
 
@@ -162,8 +163,8 @@ function App() {
           <p className="section-copy">
             Theoretical counts, measured speed, and quality stay labeled
             separately. Browse the version-1 frontier, the one-layer tolerance
-            table,             the NumPy versus PyTorch checks, the GPU protocol status, and
-            the patch transformer frontier.
+            table,             the NumPy versus PyTorch checks, the GPU protocol status,
+            the patch transformer frontier, and one-site transformer sensitivity.
           </p>
           <div className="tabs" role="tablist" aria-label="Result tables">
             {(
@@ -344,6 +345,41 @@ function App() {
                       <td className="num">{row.bytes.toLocaleString('en-US')}</td>
                       <td className="num">{row.p50Ms.toFixed(3)}</td>
                       <td className="num">{formatThroughput(row.throughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                A separate run changed one site at a time. Block 1 can lose 30%
+                of its FFN and still clear {TRANSFORMER_FLOOR} with no recovery.
+                Block 0 needs recovery for that same cut. Dropping one head in
+                block 0 recovers to 0.8644 and still misses the floor. These
+                rows do not replace the 400-step choice above.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Site</th>
+                    <th>Cut</th>
+                    <th className="num">Plain</th>
+                    <th className="num">Recovered</th>
+                    <th className="num">Recovered /s</th>
+                    <th>Label</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {transformerSensitivityPairs.map((row) => (
+                    <tr key={`${row.site}-${row.cut}`}>
+                      <td>{row.site}</td>
+                      <td>{row.cut}</td>
+                      <td className="num">{row.plain.toFixed(4)}</td>
+                      <td className="num">{row.recovered.toFixed(4)}</td>
+                      <td className="num">{formatThroughput(row.throughput)}</td>
+                      <td>
+                        <span className={`label ${row.label}`}>{row.label}</span>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -534,6 +570,15 @@ function App() {
                 Dropping one head and pruning 30% of the FFN recovers to 0.8626
                 at 3,852/s, faster than the floor choice and still under 0.8657.
                 The choice stays FFN prune 30% plus recovery.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>Block 1 FFN tolerates a 30% cut</h3>
+              <p>
+                Pruning 30% of the block 1 FFN alone scored 0.8744 with no
+                recovery. The same cut in block 0 scored 0.8529 and needed
+                recovery to reach 0.8691. One dropped head in block 0 recovered
+                only to 0.8644, still under 0.8657.
               </p>
             </article>
             <article className="finding">

@@ -17,3 +17,5 @@ A fresh run also writes `experiments/runs/frontier/`, which is gitignored. The c
 [Transformer longer recovery](transformer-longer-recovery.md) recovers the two 0.8626 near misses for 800 Adam steps. It does not replace the 400-step transformer table. Its specification is [docs/specs/transformer-longer-recovery.md](../specs/transformer-longer-recovery.md).
 
 [Transformer longer-recovery PyTorch runtime](transformer-longer-recovery-runtime.md) times those six rows under NumPy and PyTorch in one process. Its specification is [docs/specs/transformer-longer-recovery-runtime.md](../specs/transformer-longer-recovery-runtime.md).
+
+[Transformer sensitivity](transformer-sensitivity.md) shrinks one FFN block or the heads of one block at a time. It does not replace the transformer frontier. Its specification is [docs/specs/transformer-sensitivity.md](../specs/transformer-sensitivity.md).

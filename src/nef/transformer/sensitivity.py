@@ -292,15 +292,36 @@ def render_report(
 def _reading(rows: list[Measurement], labels: dict[str, str], required: float) -> list[str]:
     by_name = {row.name: row for row in rows}
     notes: list[str] = []
+    block1_30 = by_name["block 1 ffn prune 30%"]
+    block0_30 = by_name["block 0 ffn prune 30%"]
+    block0_30_recovered = by_name["block 0 ffn prune 30% + recover"]
+    head0 = by_name["block 0 head prune 1 + recover"]
+    head1 = by_name["block 1 head prune 1 + recover"]
+    notes.append(
+        f"block 1 ffn prune 30% scored {block1_30.accuracy:.4f} with no recovery "
+        f"and is {labels['block 1 ffn prune 30%']}. "
+        f"block 0 ffn prune 30% scored {block0_30.accuracy:.4f} and "
+        f"{block0_30_recovered.accuracy:.4f} after recovery, so that pair is "
+        f"{labels['block 0 ffn prune 30%']}."
+    )
+    notes.append(
+        f"block 0 head prune 1 recovered to {head0.accuracy:.4f}. "
+        f"The floor is {required:.4f}, so that pair is {labels['block 0 head prune 1']}. "
+        f"block 1 head prune 1 recovered to {head1.accuracy:.4f} and is "
+        f"{labels['block 1 head prune 1']}."
+    )
+    notes.append(
+        "A one-site cut that clears the floor is not a new frontier choice. "
+        "The published both-blocks table stays in docs/report/transformer.md."
+    )
     for spec in specification_rows():
         if spec.method == "baseline" or spec.recover:
             continue
         plain = by_name[spec.name]
         recovered = by_name[f"{spec.name} + recover"]
-        label = labels[spec.name]
         notes.append(
             f"{spec.name} scored {plain.accuracy:.4f} and {recovered.accuracy:.4f} after recovery. "
-            f"The floor is {required:.4f}, so the pair is {label}."
+            f"The pair is {labels[spec.name]}."
         )
     return notes
 
