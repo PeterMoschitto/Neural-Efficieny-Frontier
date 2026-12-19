@@ -227,6 +227,13 @@ export const longerRecoveryRows: LongerRecoveryRow[] = [
   { name: 'head prune 1 + ffn prune 30% + recover 800', accuracy: 0.8678, flops: 1831552, bytes: 431856, p50Ms: 16.547, throughput: 3864.4, chosen: true },
 ]
 
+export const block0HeadRecoveryRows: LongerRecoveryRow[] = [
+  { name: 'baseline', accuracy: 0.8744, flops: 2477824, bytes: 576592, p50Ms: 22.22, throughput: 2880.4 },
+  { name: 'ffn prune 30% + recover', accuracy: 0.8688, flops: 2147072, bytes: 498160, p50Ms: 16.953, throughput: 3773.2, chosen: true },
+  { name: 'block 0 head prune 1 + recover', accuracy: 0.8644, flops: 2320064, bytes: 543440, p50Ms: 21.873, throughput: 2922.8 },
+  { name: 'block 0 head prune 1 + recover 800', accuracy: 0.8716, flops: 2320064, bytes: 543440, p50Ms: 22.228, throughput: 2877.7 },
+]
+
 export const transformerSensitivityPairs: TransformerSensitivityPair[] = [
   { site: 'block 0 ffn', cut: '10%', plain: 0.8709, recovered: 0.8728, throughput: 3017.6, label: 'high' },
   { site: 'block 0 ffn', cut: '20%', plain: 0.864, recovered: 0.8727, throughput: 3139.4, label: 'medium' },

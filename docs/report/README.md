@@ -21,3 +21,5 @@ A fresh run also writes `experiments/runs/frontier/`, which is gitignored. The c
 [Transformer sensitivity](transformer-sensitivity.md) shrinks one FFN block or the heads of one block at a time. It does not replace the transformer frontier. Its specification is [docs/specs/transformer-sensitivity.md](../specs/transformer-sensitivity.md).
 
 [Transformer sensitivity PyTorch runtime](transformer-sensitivity-runtime.md) times those 17 rows under NumPy and PyTorch in one process. Its specification is [docs/specs/transformer-sensitivity-runtime.md](../specs/transformer-sensitivity-runtime.md).
+
+[Transformer block-0 head recovery](transformer-block0-head-recovery.md) recovers the block-0 head-prune near miss for 800 Adam steps. It does not replace the 400-step transformer table. Its specification is [docs/specs/transformer-block0-head-recovery.md](../specs/transformer-block0-head-recovery.md).
