@@ -70,4 +70,4 @@ An 800-step recovery, both-blocks head prune, PyTorch re-time, GPU timing, INT8 
 
 ## Handoff
 
-Status: pinned, not yet executed. Results will land in `docs/report/transformer-block1-head-block0-ffn.md` after the run. This specification is not edited to match those scores.
+Status: executed. Measured results are in `docs/report/transformer-block1-head-block0-ffn.md`. The combined row scored 0.8326 before recovery and 0.8642 after 400 steps. The recovered row still misses 0.8657, at 3320.2 examples per second. This run chooses `ffn prune 30% + recover` at 3666.7. The published transformer choice is unchanged. Decisions in this file were not changed after those scores. Recovery was not raised to 800 steps.
