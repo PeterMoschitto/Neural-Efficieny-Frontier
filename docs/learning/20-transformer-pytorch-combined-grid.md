@@ -18,4 +18,4 @@ The floor was not lowered. The speed winner under 0.8657 remains **ffn prune 30%
 
 ## What this does not say
 
-This host has no CUDA device. GPU timing is still unmeasured. The recovery budget stayed 400 steps.
+This host has no CUDA device. GPU timing is still unmeasured. This dual-kernel table uses the 400-step budget. The 800-step NumPy follow-on is [21-transformer-longer-recovery.md](21-transformer-longer-recovery.md).

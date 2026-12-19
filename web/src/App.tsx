@@ -17,9 +17,11 @@ import {
   TRANSFORMER_BASELINE,
   TRANSFORMER_CHOSEN,
   TRANSFORMER_FLOOR,
+  TRANSFORMER_LONGER_CHOSEN,
   frontierRows,
   gpuProbe,
   layerPairs,
+  longerRecoveryRows,
   runtimeRows,
   transformerRows,
   transformerRuntimeRows,
@@ -309,6 +311,39 @@ function App() {
                   ))}
                 </tbody>
               </table>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                A separate 800-step run recovered the two rows that stopped at
+                0.8626. Both cleared {TRANSFORMER_FLOOR}. The fastest row in
+                that run is {TRANSFORMER_LONGER_CHOSEN}. The 400-step table
+                above is unchanged.
+              </p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">FLOPs</th>
+                    <th className="num">Bytes</th>
+                    <th className="num">p50 ms</th>
+                    <th className="num">Throughput /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {longerRecoveryRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={row.chosen ? 'chosen' : undefined}
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{row.flops.toLocaleString('en-US')}</td>
+                      <td className="num">{row.bytes.toLocaleString('en-US')}</td>
+                      <td className="num">{row.p50Ms.toFixed(3)}</td>
+                      <td className="num">{formatThroughput(row.throughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
 
@@ -458,6 +493,14 @@ function App() {
                 Dropping one head and pruning 30% of the FFN recovers to 0.8626
                 at 3,852/s, faster than the floor choice and still under 0.8657.
                 The choice stays FFN prune 30% plus recovery.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>800 recovery steps clear the near misses</h3>
+              <p>
+                After 800 Adam steps, the combined one-head row scored 0.8678
+                at 3,864.4/s and became the fastest qualifying row in that
+                NumPy run. The 400-step transformer table is unchanged.
               </p>
             </article>
           </div>
