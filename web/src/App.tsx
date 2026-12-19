@@ -22,10 +22,11 @@ import {
   layerPairs,
   runtimeRows,
   transformerRows,
+  transformerRuntimeRows,
 } from './data'
 import './index.css'
 
-type Tab = 'frontier' | 'layers' | 'runtime' | 'gpu' | 'transformer'
+type Tab = 'frontier' | 'layers' | 'runtime' | 'gpu' | 'transformer' | 'transformer-runtime'
 
 function formatThroughput(value: number) {
   return value.toLocaleString('en-US', { maximumFractionDigits: 1 })
@@ -158,7 +159,7 @@ function App() {
           <p className="section-copy">
             Theoretical counts, measured speed, and quality stay labeled
             separately. Browse the version-1 frontier, the one-layer tolerance
-            table, the NumPy versus PyTorch check, the GPU protocol status, and
+            table,             the NumPy versus PyTorch checks, the GPU protocol status, and
             the patch transformer frontier.
           </p>
           <div className="tabs" role="tablist" aria-label="Result tables">
@@ -169,6 +170,7 @@ function App() {
                 ['runtime', 'PyTorch runtime'],
                 ['gpu', 'GPU protocol'],
                 ['transformer', 'Transformer'],
+                ['transformer-runtime', 'Transformer PyTorch'],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -310,6 +312,42 @@ function App() {
             </div>
           )}
 
+          {tab === 'transformer-runtime' && (
+            <div className="table-wrap">
+              <p className="section-copy" style={{ marginBottom: '1rem' }}>
+                Same transformer grid, timed again under PyTorch on CPU.
+                Both runtimes pick {TRANSFORMER_CHOSEN}. Head prune 2 plus
+                recovery is fastest on PyTorch and still misses the 0.8657
+                floor at 0.8466.
+              </p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">NumPy /s</th>
+                    <th className="num">PyTorch /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {transformerRuntimeRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={
+                        row.name === TRANSFORMER_CHOSEN ? 'chosen' : undefined
+                      }
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{formatThroughput(row.numpyThroughput)}</td>
+                      <td className="num">{formatThroughput(row.torchThroughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
           {tab === 'gpu' && (
             <div className="gpu-status" id="gpu">
               <p>
@@ -402,6 +440,14 @@ function App() {
                 stop at 0.8626, just under 0.8657, and throughput stays near
                 2,960/s. FFN prune 30% plus recovery remains the fastest
                 qualifying row.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>Transformer PyTorch still picks FFN prune</h3>
+              <p>
+                NumPy and PyTorch both choose FFN prune 30% plus recovery under
+                the same 0.8657 floor. Dropping two heads is fastest on PyTorch
+                and still misses that floor.
               </p>
             </article>
           </div>

@@ -155,7 +155,8 @@ def render_report(
             "Float64 NumPy on CPU, one batch size. Scaled INT8 accumulates in float64; it does not claim an integer GEMM. "
             "Low-rank FFN executes explicit thin factors with GELU only after the expand pair. "
             "Head prune keeps residual width 64 and head width 16. "
-            "The MLP version-1 report is a separate measurement.",
+            "The MLP version-1 report is a separate measurement. "
+            "The dual-kernel re-time of this grid is `docs/report/transformer-pytorch-runtime.md`.",
             "",
         ]
     )

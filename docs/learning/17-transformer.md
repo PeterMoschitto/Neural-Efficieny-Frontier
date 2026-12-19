@@ -47,4 +47,4 @@ Dequant expands codes to float before the matmul. Scaled keeps the codes as int8
 
 ## What this does not say
 
-This is not a language model and does not report perplexity. It is not Hugging Face. GPU timing of the transformer is a later protocol reuse, not this note.
+This is not a language model and does not report perplexity. It is not Hugging Face. The dual-kernel check is [18-transformer-pytorch-runtime.md](18-transformer-pytorch-runtime.md). GPU timing of the transformer is a later protocol reuse, not this note.

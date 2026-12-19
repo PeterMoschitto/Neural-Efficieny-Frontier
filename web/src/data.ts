@@ -49,6 +49,15 @@ export type TransformerRow = {
   chosen?: boolean
 }
 
+export type TransformerRuntimeRow = {
+  name: string
+  accuracy: number
+  flops: number
+  bytes: number
+  numpyThroughput: number
+  torchThroughput: number
+}
+
 export const FLOOR = 0.8739
 export const BASELINE_ACCURACY = 0.8827
 export const CHOSEN = 'prune 30% + recover'
@@ -146,4 +155,28 @@ export const transformerRows: TransformerRow[] = [
   { name: 'head prune 1 + recover', accuracy: 0.8626, flops: 2162304, bytes: 510288, p50Ms: 21.644, throughput: 2956.2 },
   { name: 'head prune 2', accuracy: 0.5844, flops: 1846784, bytes: 443984, p50Ms: 20.472, throughput: 3124.7 },
   { name: 'head prune 2 + recover', accuracy: 0.8466, flops: 1846784, bytes: 443984, p50Ms: 21.486, throughput: 2976.2 },
+]
+
+export const transformerRuntimeRows: TransformerRuntimeRow[] = [
+  { name: 'baseline', accuracy: 0.8744, flops: 2477824, bytes: 576592, numpyThroughput: 2865.0, torchThroughput: 9379.4 },
+  { name: 'int8 dequant', accuracy: 0.8742, flops: 2477824, bytes: 576592, numpyThroughput: 2895.3, torchThroughput: 9709.5 },
+  { name: 'int8 scaled', accuracy: 0.8742, flops: 2477824, bytes: 99168, numpyThroughput: 2823.1, torchThroughput: 9256.5 },
+  { name: 'ffn prune 10%', accuracy: 0.8713, flops: 2373376, bytes: 551824, numpyThroughput: 3123.3, torchThroughput: 10140.7 },
+  { name: 'ffn prune 10% + recover', accuracy: 0.8744, flops: 2373376, bytes: 551824, numpyThroughput: 3141.0, torchThroughput: 10152.2 },
+  { name: 'ffn prune 20%', accuracy: 0.8628, flops: 2260224, bytes: 524992, numpyThroughput: 3380.0, torchThroughput: 10442.5 },
+  { name: 'ffn prune 20% + recover', accuracy: 0.8729, flops: 2260224, bytes: 524992, numpyThroughput: 3405.9, torchThroughput: 10877.6 },
+  { name: 'ffn prune 30%', accuracy: 0.8547, flops: 2147072, bytes: 498160, numpyThroughput: 3737.5, torchThroughput: 11175.3 },
+  { name: 'ffn prune 30% + recover', accuracy: 0.8688, flops: 2147072, bytes: 498160, numpyThroughput: 3771.2, torchThroughput: 11306.9 },
+  { name: 'ffn low-rank 0.5', accuracy: 0.8612, flops: 2199296, bytes: 512080, numpyThroughput: 2885.8, torchThroughput: 9534.1 },
+  { name: 'ffn low-rank 0.5 + recover', accuracy: 0.8667, flops: 2199296, bytes: 512080, numpyThroughput: 2875.6, torchThroughput: 9674.9 },
+  { name: 'ffn low-rank 0.25', accuracy: 0.7761, flops: 1781504, bytes: 413264, numpyThroughput: 2898.1, torchThroughput: 10364.5 },
+  { name: 'ffn low-rank 0.25 + recover', accuracy: 0.8628, flops: 1781504, bytes: 413264, numpyThroughput: 2948.5, torchThroughput: 10355.2 },
+  { name: 'ffn prune 20% + low-rank 0.5', accuracy: 0.8530, flops: 2090496, bytes: 486080, numpyThroughput: 3406.8, torchThroughput: 10722.7 },
+  { name: 'ffn prune 20% + low-rank 0.5 + recover', accuracy: 0.8658, flops: 2090496, bytes: 486080, numpyThroughput: 3349.0, torchThroughput: 10500.5 },
+  { name: 'int8 of ffn prune 20% + recover', accuracy: 0.8730, flops: 2260224, bytes: 524992, numpyThroughput: 3400.0, torchThroughput: 10948.4 },
+  { name: 'int8 scaled of ffn prune 20% + recover', accuracy: 0.8730, flops: 2260224, bytes: 91968, numpyThroughput: 3305.3, torchThroughput: 10080.8 },
+  { name: 'head prune 1', accuracy: 0.8138, flops: 2162304, bytes: 510288, numpyThroughput: 2974.8, torchThroughput: 11180.1 },
+  { name: 'head prune 1 + recover', accuracy: 0.8626, flops: 2162304, bytes: 510288, numpyThroughput: 2954.6, torchThroughput: 11011.0 },
+  { name: 'head prune 2', accuracy: 0.5844, flops: 1846784, bytes: 443984, numpyThroughput: 3124.6, torchThroughput: 12461.1 },
+  { name: 'head prune 2 + recover', accuracy: 0.8466, flops: 1846784, bytes: 443984, numpyThroughput: 3001.4, torchThroughput: 12650.3 },
 ]

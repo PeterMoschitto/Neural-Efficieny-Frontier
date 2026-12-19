@@ -11,3 +11,5 @@ A fresh run also writes `experiments/runs/frontier/`, which is gitignored. The c
 [GPU protocol](gpu-protocol.md) times the same grid on a CUDA device when one is present, with VRAM, utilization, and energy when NVML returns samples. On a host without CUDA it is a status note, not a timing table. Its specification is [docs/specs/gpu-protocol.md](../specs/gpu-protocol.md).
 
 [Transformer](transformer.md) times the Fashion-MNIST patch transformer conversion grid. Architecture: [docs/specs/transformer.md](../specs/transformer.md). Explicit FFN factors: [docs/specs/transformer-ffn-factors.md](../specs/transformer-ffn-factors.md). Scaled INT8: [docs/specs/transformer-int8-scaled.md](../specs/transformer-int8-scaled.md). Head prune: [docs/specs/transformer-head-prune.md](../specs/transformer-head-prune.md).
+
+[Transformer PyTorch runtime](transformer-pytorch-runtime.md) times that same transformer grid under NumPy and PyTorch in one process. Its specification is [docs/specs/transformer-pytorch-runtime.md](../specs/transformer-pytorch-runtime.md).
