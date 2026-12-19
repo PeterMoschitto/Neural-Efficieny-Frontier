@@ -396,12 +396,12 @@ function App() {
               </p>
             </article>
             <article className="finding">
-              <h3>Transformer: factors cut FLOPs; scaled INT8 cuts bytes</h3>
+              <h3>Transformer: head prune misses the floor</h3>
               <p>
-                Explicit half-rank FFN factors clear the floor after recovery
-                but stay near baseline throughput. Scaled INT8 matches dequant
-                accuracy with far fewer stored bytes, without a latency win on
-                float64 NumPy. FFN prune 30% plus recovery remains fastest.
+                Dropping one attention head cuts FLOPs, but 400 recovery steps
+                stop at 0.8626, just under 0.8657, and throughput stays near
+                2,960/s. FFN prune 30% plus recovery remains the fastest
+                qualifying row.
               </p>
             </article>
           </div>

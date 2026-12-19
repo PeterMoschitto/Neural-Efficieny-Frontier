@@ -148,7 +148,7 @@ def render_report(
             "",
             "## Reading",
             "",
-            "INT8 scaled stores int8 codes plus per-channel float scales. On this float64 NumPy CPU path it is an accounting and numerical check, not a latency win over dequant: both still multiply float activations. Explicit half-rank FFN factors cut theoretical FLOPs and bytes, but measured throughput stays near baseline. Head prune shrinks QKV, attention, and the output map; whether that beats FFN prune is decided by the measured table. Structured FFN prune plus recovery has been the usual throughput winner under the floor.",
+            "INT8 scaled stores int8 codes plus per-channel float scales. On this float64 NumPy CPU path it is an accounting and numerical check, not a latency win over dequant: both still multiply float activations. Explicit half-rank FFN factors cut theoretical FLOPs and bytes, but measured throughput stays near baseline. Dropping one head cuts FLOPs (2,477,824 → 2,162,304) but recovery stops at 0.8626, just under the 0.8657 floor, and throughput stays near 2,960/s. Dropping two heads recovers only to 0.8466. Structured FFN prune plus recovery remains the throughput winner under the floor.",
             "",
             "## Limitations",
             "",

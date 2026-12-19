@@ -56,4 +56,4 @@ PyTorch re-time of the transformer grid, GPU timing, combining head prune with o
 
 ## Handoff
 
-Status: specification pinned. Implementation follows this file. Decisions here are not changed after the measured run scores the test set.
+Status: executed. Measured results are in `docs/report/transformer.md`. Head prune 1 + recover scored 0.8626, under the floor. Choice under the floor remains **ffn prune 30% + recover**. Decisions in this file were not changed after those scores.
