@@ -5,10 +5,22 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from nef.transformer.convert import TransformerConfiguration, low_rank_ffn, prune_heads
+from nef.transformer.convert import (
+    TransformerConfiguration,
+    low_rank_ffn,
+    prune_ffn,
+    prune_heads,
+    prune_heads_and_ffn,
+)
 from nef.transformer.int8 import predict_scaled, quantize_transformer
 from nef.transformer.model import forward, initialize_transformer, predict
-from nef.transformer.runtime import ACCURACY_MATCH, AccuracyMismatch, measure_dual, numpy_predict
+from nef.transformer.runtime import (
+    ACCURACY_MATCH,
+    AccuracyMismatch,
+    measure_dual,
+    numpy_predict,
+    require_combination_grid,
+)
 from nef.transformer.torch_forward import (
     logits_torch,
     predict_configuration_torch,
@@ -19,6 +31,15 @@ from nef.transformer.torch_forward import (
 def test_torch_logits_match_numpy_on_a_tiny_transformer():
     params = initialize_transformer(seed=0)
     images = np.random.default_rng(1).random((3, 784))
+    assert logits_torch(params, images) == pytest.approx(forward(images, params).logits, abs=1e-12)
+
+
+def test_combined_head_and_ffn_logits_match_numpy():
+    params = prune_heads_and_ffn(initialize_transformer(seed=6), n_drop=1, fraction=0.3)
+    expected_ffn = prune_ffn(initialize_transformer(seed=6), 0.3).blocks[0].ffn.weights[0].shape[0]
+    assert params.blocks[0].w_qkv.shape[0] == 144
+    assert params.blocks[0].ffn.weights[0].shape[0] == expected_ffn
+    images = np.random.default_rng(7).random((2, 784))
     assert logits_torch(params, images) == pytest.approx(forward(images, params).logits, abs=1e-12)
 
 
@@ -64,6 +85,12 @@ def test_measure_dual_rejects_an_accuracy_gap(monkeypatch):
     monkeypatch.setattr(runtime_module, "loss_and_accuracy_of", fake_loss_and_accuracy)
     with pytest.raises(AccuracyMismatch, match="tiny"):
         measure_dual(config, images, labels, baseline, batch_size=4, warmup=0, repeats=1)
+
+
+def test_combination_grid_check_rejects_a_missing_row():
+    params = initialize_transformer(seed=8)
+    with pytest.raises(SystemExit, match="missing"):
+        require_combination_grid(params, [TransformerConfiguration("baseline", params)])
 
 
 def test_accuracy_match_constant_is_the_specification_value():

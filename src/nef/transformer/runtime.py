@@ -25,9 +25,16 @@ from nef.bench.protocol import (
 from nef.data.fashion_mnist import load_fashion_mnist
 from nef.frontier.select import select_under_floor
 from nef.train import split_train_validation
-from nef.transformer.convert import TransformerConfiguration, build_configurations
+from nef.transformer.convert import TransformerConfiguration, build_configurations, prune_ffn
 from nef.transformer.int8 import predict_scaled, stored_bytes_int8
-from nef.transformer.model import count_parameters, dominant_flops, loss_and_accuracy, parameter_bytes, predict
+from nef.transformer.model import (
+    block_n_heads,
+    count_parameters,
+    dominant_flops,
+    loss_and_accuracy,
+    parameter_bytes,
+    predict,
+)
 from nef.transformer.torch_forward import predict_configuration_torch
 from nef.transformer.train import load_checkpoint
 
@@ -44,6 +51,35 @@ class AccuracyMismatch(RuntimeError):
 
 class BaselineMismatch(RuntimeError):
     """The checkpoint's test accuracy is not the published transformer baseline."""
+
+
+COMBINATION_ROWS = (
+    "head prune 1 + ffn prune 30%",
+    "head prune 1 + ffn prune 30% + recover",
+    "head prune 2 + ffn prune 30%",
+    "head prune 2 + ffn prune 30% + recover",
+)
+
+
+def require_combination_grid(baseline, configs: list[TransformerConfiguration]) -> None:
+    """Fail if the published combination rows are missing or the wrong shape."""
+    by_name = {config.name: config for config in configs}
+    missing = [name for name in COMBINATION_ROWS if name not in by_name]
+    if missing:
+        raise SystemExit("combination grid is missing: " + ", ".join(missing))
+    expected_ffn = prune_ffn(baseline, 0.3).blocks[0].ffn.weights[0].shape[0]
+    for name in COMBINATION_ROWS:
+        config = by_name[name]
+        n_drop = 1 if name.startswith("head prune 1") else 2
+        for block in config.params.blocks:
+            if block_n_heads(block) != 4 - n_drop:
+                raise SystemExit(f"{name} kept the wrong head count")
+            if block.w_qkv.shape[0] == 192:
+                raise SystemExit(f"{name} still has the baseline QKV width")
+            if block.ffn.weights[0].shape[0] != expected_ffn:
+                raise SystemExit(f"{name} FFN width is not the 30% prune width")
+            if block.w_o.shape[0] != 64:
+                raise SystemExit(f"{name} changed residual width")
 
 
 @dataclass(frozen=True)
@@ -248,7 +284,7 @@ def render_report(
         "",
         "The transformer grid was timed in NumPy. This note times the same networks again with a float64 PyTorch forward, on the same machine and in the same process as a NumPy re-timing.",
         "",
-        "The specification is `docs/specs/transformer-pytorch-runtime.md`. The converted weights still come from the NumPy checkpoint. The question is which transformer speed conclusions survive a second kernel.",
+        "The specification is `docs/specs/transformer-pytorch-combined-grid.md`. The earlier dual-kernel protocol is `docs/specs/transformer-pytorch-runtime.md`. The converted weights still come from the NumPy checkpoint. The question is which transformer speed conclusions survive a second kernel.",
         "",
         "## Protocol",
         "",
@@ -302,7 +338,7 @@ def render_report(
             "Scaled INT8 accumulates in float64; it does not claim an integer GEMM. "
             "Throughput is one run of 100 iterations, so rows a few percent apart can swap on a repeat. "
             "The NumPy transformer report and the MLP PyTorch-runtime note are separate measurements. "
-            "This dual-kernel table is the grid before the head-prune plus FFN-prune combination rows.",
+            "This dual-kernel table includes the head-prune plus FFN-prune combination rows.",
             "",
         ]
     )
@@ -364,13 +400,28 @@ def _observations(rows, numpy_choice, torch_choice, required: float) -> list[str
             f"Head prune 1 + recover scored {head.numpy.accuracy:.4f}. "
             f"The floor is {required:.4f}."
         )
-    two = by_name.get("head prune 2 + recover")
-    if two is not None and torch_choice.chosen is not None:
+    fastest_torch = max(rows, key=lambda row: row.torch.throughput_per_s)
+    notes.append(
+        f"The fastest PyTorch row is {fastest_torch.name} at "
+        f"{fastest_torch.torch.throughput_per_s:.1f} examples per second, "
+        f"accuracy {fastest_torch.torch.accuracy:.4f}. "
+        f"The floor is {required:.4f}."
+    )
+    combined = by_name.get("head prune 1 + ffn prune 30% + recover")
+    if combined is not None:
         notes.append(
-            "Head prune 2 + recover is the fastest PyTorch row at "
-            f"{two.torch.throughput_per_s:.1f} examples per second, "
-            f"and its accuracy {two.torch.accuracy:.4f} stays under the floor. "
-            f"On NumPy that same row measured {two.numpy.throughput_per_s:.1f}."
+            "Head prune 1 + ffn prune 30% + recover scored "
+            f"{combined.numpy.accuracy:.4f}. NumPy throughput was "
+            f"{combined.numpy.throughput_per_s:.1f}; PyTorch throughput was "
+            f"{combined.torch.throughput_per_s:.1f}."
+        )
+    combined_two = by_name.get("head prune 2 + ffn prune 30% + recover")
+    if combined_two is not None:
+        notes.append(
+            "Head prune 2 + ffn prune 30% + recover scored "
+            f"{combined_two.numpy.accuracy:.4f}. NumPy throughput was "
+            f"{combined_two.numpy.throughput_per_s:.1f}; PyTorch throughput was "
+            f"{combined_two.torch.throughput_per_s:.1f}."
         )
     if numpy_choice.chosen is not None and torch_choice.chosen is not None:
         left = by_name[numpy_choice.chosen.name]
@@ -437,6 +488,7 @@ def main(argv: list[str] | None = None) -> None:
     configs = build_configurations(
         trained.params, train_x, train_y, recovery_steps=args.recovery_steps
     )
+    require_combination_grid(trained.params, configs)
 
     def baseline_predict(images, _params=trained.params):
         return predict(images, _params)
