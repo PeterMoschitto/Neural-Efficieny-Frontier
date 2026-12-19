@@ -7,7 +7,12 @@ from dataclasses import dataclass
 import numpy as np
 
 from nef.convert.int8 import quantize_matrix
-from nef.transformer.ffn import assert_no_gelu_between_paired_factors, dense_ffn, factor_ffn
+from nef.transformer.ffn import (
+    FFNParameters,
+    assert_no_gelu_between_paired_factors,
+    dense_ffn,
+    factor_ffn,
+)
 from nef.transformer.int8 import TransformerInt8, dequantize_transformer, quantize_transformer
 from nef.transformer.model import (
     BlockParameters,
@@ -44,10 +49,25 @@ class TransformerConfiguration:
 
 def prune_ffn(params: TransformerParameters, fraction: float) -> TransformerParameters:
     """Shrink every dense FFN hidden width. Attention width is unchanged."""
+    converted = params
+    for index in range(len(params.blocks)):
+        converted = prune_ffn_block(converted, index, fraction)
+    return converted
+
+
+def prune_ffn_block(
+    params: TransformerParameters, block_index: int, fraction: float
+) -> TransformerParameters:
+    """Shrink the dense FFN of one block. The other blocks stay as they were."""
     if not 0.0 <= fraction < 1.0:
         raise ValueError(f"fraction must lie in [0, 1), got {fraction}")
+    if block_index < 0 or block_index >= len(params.blocks):
+        raise ValueError(f"block index {block_index} is outside 0..{len(params.blocks) - 1}")
     blocks = []
-    for block in params.blocks:
+    for index, block in enumerate(params.blocks):
+        if index != block_index:
+            blocks.append(_copy_block(block))
+            continue
         if len(block.ffn.weights) != 2:
             raise ValueError("prune_ffn expects dense two-map FFNs")
         w_ff1, w_ff2 = block.ffn.weights
@@ -122,10 +142,27 @@ def prune_heads(params: TransformerParameters, n_drop: int) -> TransformerParame
     Score is the L2 norm of that head's columns in ``W_o``. Residual width
     and ``d_head`` stay 64 and 16. At least one head remains.
     """
+    converted = params
+    for index, block in enumerate(params.blocks):
+        if block_n_heads(block) != N_HEADS:
+            raise ValueError("prune_heads expects the baseline 4-head blocks")
+        converted = prune_heads_block(converted, index, n_drop)
+    return converted
+
+
+def prune_heads_block(
+    params: TransformerParameters, block_index: int, n_drop: int
+) -> TransformerParameters:
+    """Drop the lowest-scoring heads in one block. The other blocks stay as they were."""
     if n_drop < 1:
         raise ValueError(f"n_drop must be at least 1, got {n_drop}")
+    if block_index < 0 or block_index >= len(params.blocks):
+        raise ValueError(f"block index {block_index} is outside 0..{len(params.blocks) - 1}")
     blocks = []
-    for block in params.blocks:
+    for index, block in enumerate(params.blocks):
+        if index != block_index:
+            blocks.append(_copy_block(block))
+            continue
         n_heads = block_n_heads(block)
         if n_heads != N_HEADS:
             raise ValueError("prune_heads expects the baseline 4-head blocks")
@@ -172,7 +209,7 @@ def prune_heads(params: TransformerParameters, n_drop: int) -> TransformerParame
                 b_o=np.array(block.b_o, copy=True),
                 ln2_weight=np.array(block.ln2_weight, copy=True),
                 ln2_bias=np.array(block.ln2_bias, copy=True),
-                ffn=block.ffn,
+                ffn=_copy_ffn(block.ffn),
             )
         )
     return _replace_blocks(params, tuple(blocks))
@@ -321,6 +358,28 @@ def _units_to_keep(scores: Array, fraction: float) -> Array:
     order = np.argsort(scores)
     dropped = set(order[:remove].tolist())
     return np.asarray([index for index in range(width) if index not in dropped], dtype=np.int64)
+
+
+def _copy_ffn(ffn: FFNParameters) -> FFNParameters:
+    return FFNParameters(
+        weights=tuple(np.array(weight, copy=True) for weight in ffn.weights),
+        biases=tuple(np.array(bias, copy=True) for bias in ffn.biases),
+        activations=ffn.activations,
+    )
+
+
+def _copy_block(block: BlockParameters) -> BlockParameters:
+    return BlockParameters(
+        ln1_weight=np.array(block.ln1_weight, copy=True),
+        ln1_bias=np.array(block.ln1_bias, copy=True),
+        w_qkv=np.array(block.w_qkv, copy=True),
+        b_qkv=np.array(block.b_qkv, copy=True),
+        w_o=np.array(block.w_o, copy=True),
+        b_o=np.array(block.b_o, copy=True),
+        ln2_weight=np.array(block.ln2_weight, copy=True),
+        ln2_bias=np.array(block.ln2_bias, copy=True),
+        ffn=_copy_ffn(block.ffn),
+    )
 
 
 def _replace_blocks(
