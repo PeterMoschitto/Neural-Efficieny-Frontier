@@ -227,6 +227,15 @@ export const longerRecoveryRows: LongerRecoveryRow[] = [
   { name: 'head prune 1 + ffn prune 30% + recover 800', accuracy: 0.8678, flops: 1831552, bytes: 431856, p50Ms: 16.547, throughput: 3864.4, chosen: true },
 ]
 
+export const mixedSiteRows: LongerRecoveryRow[] = [
+  { name: 'baseline', accuracy: 0.8744, flops: 2477824, bytes: 576592, p50Ms: 22.397, throughput: 2855.6 },
+  { name: 'ffn prune 30% + recover', accuracy: 0.8688, flops: 2147072, bytes: 498160, p50Ms: 17.161, throughput: 3727.3, chosen: true },
+  { name: 'block 1 ffn prune 30%', accuracy: 0.8744, flops: 2312448, bytes: 537376, p50Ms: 19.917, throughput: 3211.1 },
+  { name: 'block 0 head prune 1 + recover', accuracy: 0.8644, flops: 2320064, bytes: 543440, p50Ms: 22.111, throughput: 2891.6 },
+  { name: 'block 0 head prune 1 + block 1 ffn prune 30%', accuracy: 0.8277, flops: 2154688, bytes: 504224, p50Ms: 19.539, throughput: 3268.9 },
+  { name: 'block 0 head prune 1 + block 1 ffn prune 30% + recover', accuracy: 0.8663, flops: 2154688, bytes: 504224, p50Ms: 19.623, throughput: 3257.9 },
+]
+
 export const block0HeadRecoveryRows: LongerRecoveryRow[] = [
   { name: 'baseline', accuracy: 0.8744, flops: 2477824, bytes: 576592, p50Ms: 22.22, throughput: 2880.4 },
   { name: 'ffn prune 30% + recover', accuracy: 0.8688, flops: 2147072, bytes: 498160, p50Ms: 16.953, throughput: 3773.2, chosen: true },
