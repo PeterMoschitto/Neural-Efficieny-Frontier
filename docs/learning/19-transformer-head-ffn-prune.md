@@ -16,4 +16,4 @@ The floor was not lowered. **ffn prune 30% + recover** remains the fastest row a
 
 ## What this does not say
 
-The transformer PyTorch-runtime note now times this same grid, including the combination rows. Both runtimes still choose FFN prune 30% plus recovery. GPU timing is still unmeasured on this host. A longer recovery is a different experiment.
+The transformer PyTorch-runtime note now times this same grid, including the combination rows. Both runtimes still choose FFN prune 30% plus recovery on the 400-step budget. The 800-step follow-on is [21-transformer-longer-recovery.md](21-transformer-longer-recovery.md). GPU timing is still unmeasured on this host.

@@ -195,8 +195,8 @@ def _reading(by_name: dict[str, Measurement], required: float) -> list[str]:
                 )
             else:
                 notes.append(
-                    f"{long} clears the floor and is not faster than "
-                    f"ffn prune 30% + recover at {reference.throughput_per_s:.1f}/s."
+                    f"{long} clears the floor at {after.throughput_per_s:.1f}/s, "
+                    f"slower than ffn prune 30% + recover at {reference.throughput_per_s:.1f}/s."
                 )
     return notes
 

@@ -61,4 +61,4 @@ A step count other than 800, longer recovery of any other conversion, PyTorch re
 
 ## Handoff
 
-Status: pinned, not yet executed.
+Status: executed. Measured results are in `docs/report/transformer-longer-recovery.md`. Both 800-step rows cleared 0.8657. `head prune 1 + ffn prune 30% + recover 800` scored 0.8678 at 3864.4 examples per second, faster than the 400-step reference `ffn prune 30% + recover` at 3755.4 in the same run. The published 400-step transformer choice is unchanged. Decisions in this file were not changed after those scores.

@@ -28,6 +28,16 @@ export type RuntimeRow = {
   torchThroughput: number
 }
 
+export type LongerRecoveryRow = {
+  name: string
+  accuracy: number
+  flops: number
+  bytes: number
+  p50Ms: number
+  throughput: number
+  chosen?: boolean
+}
+
 export type GpuProbe = {
   cudaAvailable: boolean
   deviceCount: number
@@ -65,6 +75,7 @@ export const CHOSEN = 'prune 30% + recover'
 export const TRANSFORMER_FLOOR = 0.8657
 export const TRANSFORMER_BASELINE = 0.8744
 export const TRANSFORMER_CHOSEN = 'ffn prune 30% + recover'
+export const TRANSFORMER_LONGER_CHOSEN = 'head prune 1 + ffn prune 30% + recover 800'
 
 /** Published probe from the cloud host. Replace when a CUDA run lands. */
 export const gpuProbe: GpuProbe = {
@@ -187,4 +198,13 @@ export const transformerRuntimeRows: TransformerRuntimeRow[] = [
   { name: 'head prune 1 + ffn prune 30% + recover', accuracy: 0.8626, flops: 1831552, bytes: 431856, numpyThroughput: 3856.2, torchThroughput: 13090.4 },
   { name: 'head prune 2 + ffn prune 30%', accuracy: 0.5174, flops: 1516032, bytes: 365552, numpyThroughput: 4154.3, torchThroughput: 15225.0 },
   { name: 'head prune 2 + ffn prune 30% + recover', accuracy: 0.8423, flops: 1516032, bytes: 365552, numpyThroughput: 3947.4, torchThroughput: 14994.1 },
+]
+
+export const longerRecoveryRows: LongerRecoveryRow[] = [
+  { name: 'baseline', accuracy: 0.8744, flops: 2477824, bytes: 576592, p50Ms: 22.179, throughput: 2881.5 },
+  { name: 'ffn prune 30% + recover', accuracy: 0.8688, flops: 2147072, bytes: 498160, p50Ms: 17.036, throughput: 3755.4 },
+  { name: 'head prune 1 + recover', accuracy: 0.8626, flops: 2162304, bytes: 510288, p50Ms: 21.659, throughput: 2953.8 },
+  { name: 'head prune 1 + recover 800', accuracy: 0.8714, flops: 2162304, bytes: 510288, p50Ms: 21.972, throughput: 2909.9 },
+  { name: 'head prune 1 + ffn prune 30% + recover', accuracy: 0.8626, flops: 1831552, bytes: 431856, p50Ms: 16.424, throughput: 3896.7 },
+  { name: 'head prune 1 + ffn prune 30% + recover 800', accuracy: 0.8678, flops: 1831552, bytes: 431856, p50Ms: 16.547, throughput: 3864.4, chosen: true },
 ]
