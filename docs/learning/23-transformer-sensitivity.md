@@ -14,4 +14,4 @@ Heads follow the same direction, with a tighter margin. One dropped head in bloc
 
 ## What this does not change
 
-A one-site row that clears the floor is not a new frontier choice. `block 1 ffn prune 30%` is slower than the published both-blocks choice. The 400-step transformer table and the 800-step notes are unchanged. Recovery stayed at 400 steps. GPU timing is still unmeasured on this host.
+A one-site row that clears the floor is not a new frontier choice. `block 1 ffn prune 30%` is slower than the published both-blocks choice. The 400-step transformer table and the 800-step notes are unchanged. Recovery stayed at 400 steps. The dual-kernel re-time is [24-transformer-sensitivity-runtime.md](24-transformer-sensitivity-runtime.md). Both runtimes assign the same labels. GPU timing is still unmeasured on this host.

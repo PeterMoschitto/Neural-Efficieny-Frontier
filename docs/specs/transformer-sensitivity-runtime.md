@@ -95,4 +95,4 @@ A new fraction, a new recovery budget, the both-blocks frontier grid, GPU timing
 
 ## Handoff
 
-Status: pinned. The run has not been executed.
+Status: executed. Measured results are in `docs/report/transformer-sensitivity-runtime.md`. NumPy and PyTorch accuracy agreed within 1e-12 on every row, and each NumPy accuracy matched the sensitivity report within 0.0001. Both runtimes assign the published labels: block 1 FFN prune 30% is high, block 0 FFN prune 30% is medium, block 0 head prune 1 is low, and block 1 head prune 1 is medium. Decisions in this file were not changed after those scores.

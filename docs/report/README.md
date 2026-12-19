@@ -19,3 +19,5 @@ A fresh run also writes `experiments/runs/frontier/`, which is gitignored. The c
 [Transformer longer-recovery PyTorch runtime](transformer-longer-recovery-runtime.md) times those six rows under NumPy and PyTorch in one process. Its specification is [docs/specs/transformer-longer-recovery-runtime.md](../specs/transformer-longer-recovery-runtime.md).
 
 [Transformer sensitivity](transformer-sensitivity.md) shrinks one FFN block or the heads of one block at a time. It does not replace the transformer frontier. Its specification is [docs/specs/transformer-sensitivity.md](../specs/transformer-sensitivity.md).
+
+[Transformer sensitivity PyTorch runtime](transformer-sensitivity-runtime.md) times those 17 rows under NumPy and PyTorch in one process. Its specification is [docs/specs/transformer-sensitivity-runtime.md](../specs/transformer-sensitivity-runtime.md).

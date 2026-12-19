@@ -27,6 +27,7 @@ import {
   transformerRows,
   transformerRuntimeRows,
   transformerSensitivityPairs,
+  transformerSensitivityRuntimeRows,
 } from './data'
 import './index.css'
 
@@ -458,6 +459,47 @@ function App() {
                 </tbody>
               </table>
               </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                The 17 one-site sensitivity rows, timed again under PyTorch.
+                NumPy and PyTorch assign the same labels. Block 1 FFN prune 30%
+                stays high, block 0 FFN prune 30% stays medium, and block 0
+                head prune 1 stays low after recovery to 0.8644. These labels
+                do not replace {TRANSFORMER_CHOSEN}.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">NumPy /s</th>
+                    <th className="num">PyTorch /s</th>
+                    <th>NumPy label</th>
+                    <th>PyTorch label</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {transformerSensitivityRuntimeRows.map((row) => (
+                    <tr key={row.name}>
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{formatThroughput(row.numpyThroughput)}</td>
+                      <td className="num">{formatThroughput(row.torchThroughput)}</td>
+                      <td>
+                        {row.numpyLabel ? (
+                          <span className={`label ${row.numpyLabel}`}>{row.numpyLabel}</span>
+                        ) : null}
+                      </td>
+                      <td>
+                        {row.torchLabel ? (
+                          <span className={`label ${row.torchLabel}`}>{row.torchLabel}</span>
+                        ) : null}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
             </>
           )}
 
@@ -578,7 +620,8 @@ function App() {
                 Pruning 30% of the block 1 FFN alone scored 0.8744 with no
                 recovery. The same cut in block 0 scored 0.8529 and needed
                 recovery to reach 0.8691. One dropped head in block 0 recovered
-                only to 0.8644, still under 0.8657.
+                only to 0.8644, still under 0.8657. NumPy and PyTorch assign
+                those same labels.
               </p>
             </article>
             <article className="finding">

@@ -115,6 +115,15 @@ python -m nef.transformer.sensitivity --quality-floor 0.99 --publish docs/report
 
 This changes one FFN block, or the heads of one block, and leaves the other block as it was in the frozen checkpoint. Each pair is labeled high, medium, or low against the 0.8657 floor. The measured note is [docs/report/transformer-sensitivity.md](docs/report/transformer-sensitivity.md). Spec: [docs/specs/transformer-sensitivity.md](docs/specs/transformer-sensitivity.md). The published transformer choice is unchanged.
 
+## Time the sensitivity rows under PyTorch
+
+```bash
+pip install -e ".[parity]"
+python -m nef.transformer.sensitivity_runtime --quality-floor 0.99 --publish docs/report
+```
+
+This rebuilds the 17 one-site rows and times each one under NumPy, then PyTorch, on CPU, float64, one thread. Accuracy must match within 1e-12, and the NumPy accuracies must match the sensitivity note. The measured note is [docs/report/transformer-sensitivity-runtime.md](docs/report/transformer-sensitivity-runtime.md). Spec: [docs/specs/transformer-sensitivity-runtime.md](docs/specs/transformer-sensitivity-runtime.md).
+
 ## Time the same grid on a CUDA device
 
 ```bash
