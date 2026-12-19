@@ -157,7 +157,7 @@ def render_report(
             "Low-rank FFN executes explicit thin factors with GELU only after the expand pair. "
             "Head prune keeps residual width 64 and head width 16. "
             "The MLP version-1 report is a separate measurement. "
-            "The dual-kernel note `docs/report/transformer-pytorch-runtime.md` times the grid before these combination rows.",
+            "The dual-kernel note `docs/report/transformer-pytorch-runtime.md` times this same grid, including the combination rows.",
             "",
         ]
     )
