@@ -105,6 +105,17 @@ def low_rank_ffn(params: TransformerParameters, fraction: float) -> TransformerP
     return _replace_blocks(params, tuple(blocks))
 
 
+def prune_heads_and_ffn(
+    params: TransformerParameters, n_drop: int, fraction: float
+) -> TransformerParameters:
+    """Drop heads, then shrink FFN width. Both scores come from ``params`` maps.
+
+    Head prune copies the FFN unchanged, so the later FFN scores are the
+    baseline scores. The two conversions touch different tensors.
+    """
+    return prune_ffn(prune_heads(params, n_drop), fraction)
+
+
 def prune_heads(params: TransformerParameters, n_drop: int) -> TransformerParameters:
     """Drop the lowest-scoring attention heads in every block.
 
@@ -285,6 +296,17 @@ def build_configurations(
         configs.append(
             TransformerConfiguration(
                 f"head prune {n_drop} + recover",
+                recover(converted, train_images, train_labels, steps=recovery_steps),
+            )
+        )
+    for n_drop in (1, 2):
+        converted = prune_heads_and_ffn(baseline, n_drop, 0.3)
+        configs.append(
+            TransformerConfiguration(f"head prune {n_drop} + ffn prune 30%", converted)
+        )
+        configs.append(
+            TransformerConfiguration(
+                f"head prune {n_drop} + ffn prune 30% + recover",
                 recover(converted, train_images, train_labels, steps=recovery_steps),
             )
         )
