@@ -209,6 +209,14 @@ python -m nef.transformer.block1_head_block0_ffn_runtime --quality-floor 0.99 --
 
 This rebuilds the six remaining mixed-site rows and times each one under NumPy, then PyTorch, on CPU, float64, one thread. Accuracy must match within 1e-12, and the NumPy accuracies must match the remaining mixed-site note. The measured note is [docs/report/transformer-block1-head-block0-ffn-runtime.md](docs/report/transformer-block1-head-block0-ffn-runtime.md). Spec: [docs/specs/transformer-block1-head-block0-ffn-runtime.md](docs/specs/transformer-block1-head-block0-ffn-runtime.md).
 
+## Recover the two combination misses for 800 steps
+
+```bash
+python -m nef.transformer.combination_longer_recovery --quality-floor 0.99 --publish docs/report
+```
+
+This keeps the frozen transformer and the 0.8657 floor. It recovers the block-0 same-block miss and the remaining mixed-site miss for 800 Adam steps, and it re-times the 400-step reference rows in the same process. The measured note is [docs/report/transformer-combination-longer-recovery.md](docs/report/transformer-combination-longer-recovery.md). Spec: [docs/specs/transformer-combination-longer-recovery.md](docs/specs/transformer-combination-longer-recovery.md). The 400-step combination tables are unchanged.
+
 ## Time the same grid on a CUDA device
 
 ```bash

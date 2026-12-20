@@ -76,4 +76,4 @@ A step count other than 800, longer recovery of a combination that already clear
 
 ## Handoff
 
-Status: pinned, not yet executed. Results will land in `docs/report/transformer-combination-longer-recovery.md` after the run. This specification is not edited to match those scores.
+Status: executed. Measured results are in `docs/report/transformer-combination-longer-recovery.md`. `block 0 head prune 1 + block 0 ffn prune 30% + recover` repeated 0.8648. The 800-step row scored 0.8731 at 3248.1 examples per second and cleared 0.8657. `block 1 head prune 1 + block 0 ffn prune 30% + recover` repeated 0.8642. The 800-step row scored 0.8738 at 3319.9 examples per second and cleared 0.8657. Both 800-step rows stayed slower than the same-run reference `ffn prune 30% + recover` at 3751.1. This run chooses `ffn prune 30% + recover`. The published transformer choice is unchanged. Decisions in this file were not changed after those scores.
