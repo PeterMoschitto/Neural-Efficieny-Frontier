@@ -23,6 +23,7 @@ import {
   block0SameBlockRows,
   block1HeadBlock0FfnRows,
   block0SameBlockRuntimeRows,
+  block1HeadBlock0FfnRuntimeRows,
   TRANSFORMER_BASELINE,
   TRANSFORMER_CHOSEN,
   TRANSFORMER_FLOOR,
@@ -820,6 +821,38 @@ function App() {
                 </tbody>
               </table>
               </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                The six remaining mixed-site rows, timed again under PyTorch. Both
+                runtimes pick {TRANSFORMER_CHOSEN}. The recovered combination
+                scored 0.8642 and still missed {TRANSFORMER_FLOOR}.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">NumPy /s</th>
+                    <th className="num">PyTorch /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {block1HeadBlock0FfnRuntimeRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={
+                        row.name === TRANSFORMER_CHOSEN ? 'chosen' : undefined
+                      }
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{formatThroughput(row.numpyThroughput)}</td>
+                      <td className="num">{formatThroughput(row.torchThroughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
             </>
           )}
 
@@ -988,7 +1021,8 @@ function App() {
               <p>
                 Dropping one head in block 1 and pruning 30% of the block-0 FFN
                 scored 0.8326, then 0.8642 after 400 recovery steps. That still
-                misses 0.8657. The choice stays FFN prune 30% plus recovery.
+                misses 0.8657. NumPy and PyTorch both keep that miss, and the
+                choice stays FFN prune 30% plus recovery.
               </p>
             </article>
             <article className="finding">
