@@ -22,6 +22,7 @@ import {
   sameBlockRuntimeRows,
   block0SameBlockRows,
   block1HeadBlock0FfnRows,
+  combinationLongerRecoveryRows,
   block0SameBlockRuntimeRows,
   block1HeadBlock0FfnRuntimeRows,
   TRANSFORMER_BASELINE,
@@ -575,6 +576,43 @@ function App() {
                 </tbody>
               </table>
               </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                A separate 800-step run recovered the two combination misses
+                that stopped at 0.8648 and 0.8642. Both 800-step rows cleared{' '}
+                {TRANSFORMER_FLOOR}. They stayed slower than ffn prune 30% plus
+                recovery in that run, so this table still chooses{' '}
+                {TRANSFORMER_CHOSEN}. The 400-step combination tables are
+                unchanged.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">FLOPs</th>
+                    <th className="num">Bytes</th>
+                    <th className="num">p50 ms</th>
+                    <th className="num">Throughput /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {combinationLongerRecoveryRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={row.chosen ? 'chosen' : undefined}
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{row.flops.toLocaleString('en-US')}</td>
+                      <td className="num">{row.bytes.toLocaleString('en-US')}</td>
+                      <td className="num">{row.p50Ms.toFixed(3)}</td>
+                      <td className="num">{formatThroughput(row.throughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
             </>
           )}
 
@@ -1023,6 +1061,17 @@ function App() {
                 scored 0.8326, then 0.8642 after 400 recovery steps. That still
                 misses 0.8657. NumPy and PyTorch both keep that miss, and the
                 choice stays FFN prune 30% plus recovery.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>800 steps clear the two combination misses</h3>
+              <p>
+                After 800 Adam steps, the block-0 same-block combination scored
+                0.8731 and the remaining mixed-site combination scored 0.8738.
+                Both clear 0.8657. They measured 3,248.1 and 3,319.9 examples
+                per second, slower than FFN prune 30% plus recovery at
+                3,751.1/s in the same run. The 400-step tables still record
+                the misses.
               </p>
             </article>
             <article className="finding">
