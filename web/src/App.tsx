@@ -25,6 +25,7 @@ import {
   combinationLongerRecoveryRows,
   block0SameBlockRuntimeRows,
   block1HeadBlock0FfnRuntimeRows,
+  combinationLongerRecoveryRuntimeRows,
   TRANSFORMER_BASELINE,
   TRANSFORMER_CHOSEN,
   TRANSFORMER_FLOOR,
@@ -891,6 +892,39 @@ function App() {
                 </tbody>
               </table>
               </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                The six combination longer-recovery rows, timed again under
+                PyTorch. Both runtimes pick {TRANSFORMER_CHOSEN}. Both 800-step
+                rows cleared {TRANSFORMER_FLOOR} and stayed slower than that
+                choice.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">NumPy /s</th>
+                    <th className="num">PyTorch /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {combinationLongerRecoveryRuntimeRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={
+                        row.name === TRANSFORMER_CHOSEN ? 'chosen' : undefined
+                      }
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{formatThroughput(row.numpyThroughput)}</td>
+                      <td className="num">{formatThroughput(row.torchThroughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
             </>
           )}
 
@@ -1070,8 +1104,9 @@ function App() {
                 0.8731 and the remaining mixed-site combination scored 0.8738.
                 Both clear 0.8657. They measured 3,248.1 and 3,319.9 examples
                 per second, slower than FFN prune 30% plus recovery at
-                3,751.1/s in the same run. The 400-step tables still record
-                the misses.
+                3,751.1/s in the same run. NumPy and PyTorch both keep that
+                ranking on the re-time. The 400-step tables still record the
+                misses.
               </p>
             </article>
             <article className="finding">

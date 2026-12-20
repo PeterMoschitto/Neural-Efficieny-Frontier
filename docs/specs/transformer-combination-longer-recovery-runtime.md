@@ -62,4 +62,4 @@ A new recovery budget, longer recovery of a combination that already cleared the
 
 ## Handoff
 
-Status: pinned, not yet executed. Results will land in `docs/report/transformer-combination-longer-recovery-runtime.md` after the run. This specification is not edited to match those scores.
+Status: executed. Measured results are in `docs/report/transformer-combination-longer-recovery-runtime.md`. Both runtimes chose **ffn prune 30% + recover**, accuracy 0.8688. NumPy measured 3741.2 examples per second. PyTorch measured 11038.5. `block 0 head prune 1 + block 0 ffn prune 30% + recover 800` scored 0.8731 and cleared 0.8657, and it stayed slower than that choice on both kernels. `block 1 head prune 1 + block 0 ffn prune 30% + recover 800` scored 0.8738 and cleared 0.8657, and it stayed slower than that choice on both kernels. Decisions in this file were not changed after those scores.

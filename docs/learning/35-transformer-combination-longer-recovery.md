@@ -22,4 +22,4 @@ The 400-step transformer report still chooses that same row. The 400-step combin
 
 ## What this does not say
 
-The budget stopped at 800. This run recovered only the two combination rows that missed the floor after 400 steps. The dual-kernel re-time is a later check. GPU timing is still unmeasured on this host.
+The budget stopped at 800. This run recovered only the two combination rows that missed the floor after 400 steps. The dual-kernel re-time is [36-transformer-combination-longer-recovery-runtime.md](36-transformer-combination-longer-recovery-runtime.md). Both runtimes keep the clear and still choose `ffn prune 30% + recover`. GPU timing is still unmeasured on this host.
