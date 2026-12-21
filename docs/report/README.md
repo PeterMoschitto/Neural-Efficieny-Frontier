@@ -43,3 +43,5 @@ A fresh run also writes `experiments/runs/frontier/`, which is gitignored. The c
 [Transformer block-1 head plus block-0 FFN prune PyTorch runtime](transformer-block1-head-block0-ffn-runtime.md) times those six rows under NumPy and PyTorch in one process. Its specification is [docs/specs/transformer-block1-head-block0-ffn-runtime.md](../specs/transformer-block1-head-block0-ffn-runtime.md).
 
 [Transformer combination longer recovery](transformer-combination-longer-recovery.md) recovers the two combination misses for 800 Adam steps. It does not replace the 400-step combination tables. Its specification is [docs/specs/transformer-combination-longer-recovery.md](../specs/transformer-combination-longer-recovery.md).
+
+[Transformer combination longer recovery PyTorch runtime](transformer-combination-longer-recovery-runtime.md) times those six rows under NumPy and PyTorch in one process. Its specification is [docs/specs/transformer-combination-longer-recovery-runtime.md](../specs/transformer-combination-longer-recovery-runtime.md).
