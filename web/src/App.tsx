@@ -1123,8 +1123,8 @@ function App() {
               </div>
               <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
                 The post-factor recovery rows were timed again under NumPy and
-                PyTorch. Both recovered factor rows still miss {TRANSFORMER_FLOOR}
-                at 0.8630 and 0.8639. Both runtimes pick{' '}
+                PyTorch. Both recovered factor rows still miss{' '}
+                {TRANSFORMER_FLOOR} at 0.8630 and 0.8639. Both runtimes pick{' '}
                 {TRANSFORMER_LOWRANK_RECOVERY_RUNTIME_CHOICE}. The recovered
                 0.25 row was faster than the float choice on both kernels and
                 still missed.
