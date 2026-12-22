@@ -88,4 +88,4 @@ A step count other than 800, INT8 of any recovered combination, PyTorch re-time,
 
 ## Handoff
 
-Status: pinned, not yet executed. Decisions in this file must not change after measured scores land.
+Status: executed. Measured results are in `docs/report/transformer-lowrank-choice-longer-recovery.md`. `ffn prune 30% + recover` repeated 0.8688. The 400-step recovered factors repeated 0.8630 and 0.8639. After 800 steps from the factored nets, low-rank 0.5 scored 0.8743 at 3648.5 examples per second and cleared 0.8657, staying slower than the float choice. Low-rank 0.25 scored 0.8683 at 3747.7 examples per second, cleared 0.8657, and was faster than `ffn prune 30% + recover` at 3727.2 in this run. This run chooses `ffn low-rank 0.25 of ffn prune 30% + recover + recover 800`. The published transformer choice is unchanged. Decisions in this file were not changed after those scores.

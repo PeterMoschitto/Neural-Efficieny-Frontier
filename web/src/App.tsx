@@ -29,6 +29,7 @@ import {
   lowrankChoiceRuntimeRows,
   lowrankChoiceRecoveryRows,
   lowrankChoiceRecoveryRuntimeRows,
+  lowrankChoiceLongerRecoveryRows,
   block0SameBlockRuntimeRows,
   block1HeadBlock0FfnRuntimeRows,
   combinationLongerRecoveryRuntimeRows,
@@ -41,6 +42,7 @@ import {
   TRANSFORMER_LOWRANK_RUNTIME_CHOICE,
   TRANSFORMER_LOWRANK_RECOVERY_CHOICE,
   TRANSFORMER_LOWRANK_RECOVERY_RUNTIME_CHOICE,
+  TRANSFORMER_LOWRANK_LONGER_CHOICE,
   TRANSFORMER_LONGER_CHOSEN,
   frontierRows,
   gpuProbe,
@@ -723,6 +725,44 @@ function App() {
                 </thead>
                 <tbody>
                   {lowrankChoiceRecoveryRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={row.chosen ? 'chosen' : undefined}
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{row.flops.toLocaleString('en-US')}</td>
+                      <td className="num">{row.bytes.toLocaleString('en-US')}</td>
+                      <td className="num">{row.p50Ms.toFixed(3)}</td>
+                      <td className="num">{formatThroughput(row.throughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                An 800-step recovery ran on those factored nets, starting from
+                the factored weights. Low-rank 0.5 rose to 0.8743 and stayed
+                slower than the float choice. Low-rank 0.25 rose to 0.8683 at
+                3,747.7 examples per second and cleared {TRANSFORMER_FLOOR}.
+                This NumPy table chooses {TRANSFORMER_LOWRANK_LONGER_CHOICE}.
+                The published transformer table above still chooses{' '}
+                {TRANSFORMER_CHOSEN}.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">FLOPs</th>
+                    <th className="num">Bytes</th>
+                    <th className="num">p50 ms</th>
+                    <th className="num">Throughput /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lowrankChoiceLongerRecoveryRows.map((row) => (
                     <tr
                       key={row.name}
                       className={row.chosen ? 'chosen' : undefined}
@@ -1433,6 +1473,17 @@ function App() {
                 recovered 0.25 row was faster than the float choice and still
                 missed, so both runtimes keep the float recovered prune. The
                 published transformer table is unchanged.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>800 steps clear the factored floor choice</h3>
+              <p>
+                After 800 Adam steps from the factored weights, low-rank 0.5
+                scored 0.8743 and stayed slower than the float recovered prune.
+                Low-rank 0.25 scored 0.8683 at 3,747.7 examples per second and
+                cleared 0.8657, faster than the float choice at 3,727.2/s in
+                this NumPy run. The 400-step table still records the misses.
+                The published transformer table is unchanged.
               </p>
             </article>
             <article className="finding">
