@@ -234,6 +234,15 @@ python -m nef.transformer.int8_choice --quality-floor 0.99 --publish docs/report
 
 This recovers `ffn prune 30%` for 400 Adam steps, then times that float row plus dequant and scaled INT8 of the same recovered weights. The measured note is [docs/report/transformer-int8-choice.md](docs/report/transformer-int8-choice.md). Spec: [docs/specs/transformer-int8-choice.md](docs/specs/transformer-int8-choice.md). The published transformer table is unchanged.
 
+## Time the INT8-of-choice rows under PyTorch
+
+```bash
+pip install -e ".[parity]"
+python -m nef.transformer.int8_choice_runtime --quality-floor 0.99 --publish docs/report
+```
+
+This rebuilds the four INT8-of-choice rows and times each one under NumPy, then PyTorch, on CPU, float64, one thread. Accuracy must match within 1e-12, and the NumPy accuracies must match the INT8-of-choice note. The measured note is [docs/report/transformer-int8-choice-runtime.md](docs/report/transformer-int8-choice-runtime.md). Spec: [docs/specs/transformer-int8-choice-runtime.md](docs/specs/transformer-int8-choice-runtime.md).
+
 ## Time the transformer grid on a CUDA device
 
 ```bash

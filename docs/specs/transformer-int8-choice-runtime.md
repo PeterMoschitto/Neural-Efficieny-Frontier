@@ -60,4 +60,4 @@ Low-rank of the recovered choice, INT8 of any other recovered combination, a new
 
 ## Handoff
 
-Status: pinned, not yet executed.
+Status: executed. Measured results are in `docs/report/transformer-int8-choice-runtime.md`. Both runtimes chose **int8 of ffn prune 30% + recover**, accuracy 0.8691. NumPy measured 3496.1 examples per second. PyTorch measured 10794.6. Both INT8 paths cleared 0.8657. Scaled INT8 stayed slower than the float choice on both kernels. The NumPy-only note's scaled choice did not survive this re-time. Decisions in this file were not changed after those scores.
