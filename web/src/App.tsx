@@ -25,6 +25,7 @@ import {
   combinationLongerRecoveryRows,
   int8ChoiceRows,
   int8ChoiceRuntimeRows,
+  int8RecoveredCombinationRows,
   lowrankChoiceRows,
   lowrankChoiceRuntimeRows,
   lowrankChoiceRecoveryRows,
@@ -39,6 +40,7 @@ import {
   TRANSFORMER_FLOOR,
   TRANSFORMER_INT8_CHOICE,
   TRANSFORMER_INT8_RUNTIME_CHOICE,
+  TRANSFORMER_INT8_RECOVERED_CHOICE,
   TRANSFORMER_LOWRANK_CHOICE,
   TRANSFORMER_LOWRANK_RUNTIME_CHOICE,
   TRANSFORMER_LOWRANK_RECOVERY_CHOICE,
@@ -653,6 +655,45 @@ function App() {
                 </thead>
                 <tbody>
                   {int8ChoiceRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={row.chosen ? 'chosen' : undefined}
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{row.flops.toLocaleString('en-US')}</td>
+                      <td className="num">{row.bytes.toLocaleString('en-US')}</td>
+                      <td className="num">{row.p50Ms.toFixed(3)}</td>
+                      <td className="num">{formatThroughput(row.throughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                A later run quantized the other recovered head-and-FFN
+                combinations that already clear {TRANSFORMER_FLOOR}. Both INT8
+                paths of every combination cleared the floor. This NumPy run
+                chooses {TRANSFORMER_INT8_RECOVERED_CHOICE} at 0.8685 and
+                3,831.0/s, faster than the same-run float reference at
+                3,767.9/s. Scaled INT8 of that net stored 78,496 bytes and
+                measured 3,735.0/s. The published transformer table still
+                chooses {TRANSFORMER_CHOSEN}.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">FLOPs</th>
+                    <th className="num">Bytes</th>
+                    <th className="num">p50 ms</th>
+                    <th className="num">Throughput /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {int8RecoveredCombinationRows.map((row) => (
                     <tr
                       key={row.name}
                       className={row.chosen ? 'chosen' : undefined}
@@ -1490,6 +1531,17 @@ function App() {
                 picks dequant INT8 on both kernels instead; scaled stayed
                 slower than the float choice there. The published transformer
                 table still chooses the float row.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>INT8 of the recovered combinations clears the floor</h3>
+              <p>
+                Five recovered head-and-FFN combinations already cleared
+                0.8657. Quantizing them kept every clear. This NumPy run
+                chooses dequant INT8 of the 800-step combined row at 0.8685
+                and 3,831.0/s. The other quantized combinations stay slower
+                than the float recovered prune. The published transformer
+                table is unchanged.
               </p>
             </article>
             <article className="finding">

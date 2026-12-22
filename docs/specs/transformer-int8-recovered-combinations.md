@@ -95,4 +95,4 @@ INT8 of a factored net, INT8 of a single-site recovered row, INT8 of a recovered
 
 ## Handoff
 
-Status: pinned, not executed. Measured results belong in `docs/report/transformer-int8-recovered-combinations.md` after the run. Decisions in this file are not changed after those scores.
+Status: executed. Measured results are in `docs/report/transformer-int8-recovered-combinations.md`. The five recovered combinations repeated their published accuracies. Both INT8 paths of every combination cleared 0.8657. This run chooses `int8 of head prune 1 + ffn prune 30% + recover 800`, accuracy 0.8685, at 3831.0 examples per second, faster than the same-run float reference `ffn prune 30% + recover` at 3767.9. Scaled INT8 of that net stored 78496 bytes and measured 3735.0/s. The published transformer choice is unchanged. Decisions in this file were not changed after those scores.
