@@ -71,4 +71,8 @@ A new conversion grid, a longer recovery, changing the floor, Apple MPS as a sub
 
 ## Handoff
 
-Status: pinned, not yet executed.
+Status: implemented. The first publish on the cloud host recorded `cuda_available=False` and wrote the status note instead of a timing table. Decisions in this file were not changed after that probe. A measured table appears when the same command runs on a machine with a CUDA device.
+
+The command is `python -m nef.transformer.gpu --quality-floor 0.99 --publish docs/report`. The note is [docs/report/transformer-gpu.md](../report/transformer-gpu.md).
+
+Checks that ran: device probe reuse, missing-CUDA status note, float32 CPU device path against NumPy, factored FFN identity between paired factors, head-pruned forward, scaled INT8 float32 path against NumPy, rejection of a CPU device in `measure_transformer_gpu`, and the CUDA tiny-net timing when a device is present.

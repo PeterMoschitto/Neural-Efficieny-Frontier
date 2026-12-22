@@ -32,6 +32,7 @@ import {
   TRANSFORMER_LONGER_CHOSEN,
   frontierRows,
   gpuProbe,
+  transformerGpuProbe,
   layerPairs,
   longerRecoveryRows,
   longerRecoveryRuntimeRows,
@@ -925,6 +926,58 @@ function App() {
                 </tbody>
               </table>
               </div>
+              <div className="gpu-status" id="transformer-gpu">
+                <p>
+                  The transformer GPU protocol times the same published
+                  transformer grid with CUDA events, peak allocated VRAM, and
+                  NVML utilization and energy when those samples exist. This
+                  published probe is from the cloud host that built the app.
+                </p>
+                <dl className="probe-grid">
+                  <div>
+                    <dt>CUDA</dt>
+                    <dd>{transformerGpuProbe.cudaAvailable ? 'yes' : 'no'}</dd>
+                  </div>
+                  <div>
+                    <dt>Device</dt>
+                    <dd>{transformerGpuProbe.deviceName ?? 'none'}</dd>
+                  </div>
+                  <div>
+                    <dt>Torch / CUDA build</dt>
+                    <dd>
+                      {transformerGpuProbe.torchVersion}
+                      {transformerGpuProbe.cudaBuild
+                        ? ` / ${transformerGpuProbe.cudaBuild}`
+                        : ''}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>NVML</dt>
+                    <dd>
+                      {transformerGpuProbe.nvmlAvailable ? 'yes' : 'no'}
+                      {transformerGpuProbe.nvmlDetail
+                        ? ` — ${transformerGpuProbe.nvmlDetail}`
+                        : ''}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Measured table</dt>
+                    <dd>
+                      {transformerGpuProbe.measured
+                        ? 'yes'
+                        : 'no — status note only'}
+                    </dd>
+                  </div>
+                </dl>
+                {!transformerGpuProbe.measured && (
+                  <p className="probe-hint">
+                    Re-run{' '}
+                    <code>python -m nef.transformer.gpu --publish docs/report</code>{' '}
+                    on a machine with a CUDA device to replace this status note
+                    with a timing table.
+                  </p>
+                )}
+              </div>
             </>
           )}
 
@@ -1107,6 +1160,14 @@ function App() {
                 3,751.1/s in the same run. NumPy and PyTorch both keep that
                 ranking on the re-time. The 400-step tables still record the
                 misses.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>Transformer GPU timings wait on a real device</h3>
+              <p>
+                The transformer GPU protocol is implemented. This host has a
+                CUDA wheel and no CUDA device, so the published note records the
+                probe instead of inventing latency, VRAM, or energy.
               </p>
             </article>
             <article className="finding">

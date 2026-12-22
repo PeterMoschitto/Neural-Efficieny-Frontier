@@ -226,6 +226,16 @@ python -m nef.transformer.combination_longer_recovery_runtime --quality-floor 0.
 
 This rebuilds the six combination longer-recovery rows and times each one under NumPy, then PyTorch, on CPU, float64, one thread. Accuracy must match within 1e-12, and the NumPy accuracies must match the combination longer-recovery note. The measured note is [docs/report/transformer-combination-longer-recovery-runtime.md](docs/report/transformer-combination-longer-recovery-runtime.md). Spec: [docs/specs/transformer-combination-longer-recovery-runtime.md](docs/specs/transformer-combination-longer-recovery-runtime.md).
 
+## Time the transformer grid on a CUDA device
+
+```bash
+pip install -e ".[parity,gpu]"
+python -m nef.transformer.gpu --probe
+python -m nef.transformer.gpu --quality-floor 0.99 --publish docs/report
+```
+
+`--probe` prints CUDA and NVML capability without scoring the grid. A measured run times float32 transformer forwards with CUDA events on a device-resident batch of 64, records peak allocated VRAM, and fills utilization and energy per inference only when NVML returns samples. If `torch.cuda.is_available()` is false, the command writes a status note and exits 2 rather than inventing timings. The note is [docs/report/transformer-gpu.md](docs/report/transformer-gpu.md). Spec: [docs/specs/transformer-gpu.md](docs/specs/transformer-gpu.md).
+
 ## Time the same grid on a CUDA device
 
 ```bash
