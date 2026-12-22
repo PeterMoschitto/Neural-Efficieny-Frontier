@@ -94,6 +94,7 @@ export const TRANSFORMER_FLOOR = 0.8657
 export const TRANSFORMER_BASELINE = 0.8744
 export const TRANSFORMER_CHOSEN = 'ffn prune 30% + recover'
 export const TRANSFORMER_LONGER_CHOSEN = 'head prune 1 + ffn prune 30% + recover 800'
+export const TRANSFORMER_INT8_CHOICE = 'int8 scaled of ffn prune 30% + recover'
 
 /** Published probe from the cloud host. Replace when a CUDA run lands. */
 export const gpuProbe: GpuProbe = {
@@ -264,6 +265,13 @@ export const combinationLongerRecoveryRows: LongerRecoveryRow[] = [
   { name: 'block 0 head prune 1 + block 0 ffn prune 30% + recover 800', accuracy: 0.8731, flops: 2154688, bytes: 504224, p50Ms: 19.695, throughput: 3248.1 },
   { name: 'block 1 head prune 1 + block 0 ffn prune 30% + recover', accuracy: 0.8642, flops: 2154688, bytes: 504224, p50Ms: 19.161, throughput: 3339.1 },
   { name: 'block 1 head prune 1 + block 0 ffn prune 30% + recover 800', accuracy: 0.8738, flops: 2154688, bytes: 504224, p50Ms: 19.257, throughput: 3319.9 },
+]
+
+export const int8ChoiceRows: LongerRecoveryRow[] = [
+  { name: 'baseline', accuracy: 0.8744, flops: 2477824, bytes: 576592, p50Ms: 24.328, throughput: 2625.8 },
+  { name: 'ffn prune 30% + recover', accuracy: 0.8688, flops: 2147072, bytes: 498160, p50Ms: 18.693, throughput: 3417.8 },
+  { name: 'int8 of ffn prune 30% + recover', accuracy: 0.8691, flops: 2147072, bytes: 498160, p50Ms: 18.089, throughput: 3540.1 },
+  { name: 'int8 scaled of ffn prune 30% + recover', accuracy: 0.8691, flops: 2147072, bytes: 88224, p50Ms: 17.848, throughput: 3579.0, chosen: true },
 ]
 
 export const sameBlockRows: LongerRecoveryRow[] = [
