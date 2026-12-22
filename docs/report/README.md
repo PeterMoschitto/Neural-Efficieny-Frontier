@@ -61,3 +61,5 @@ A fresh run also writes `experiments/runs/frontier/`, which is gitignored. The c
 [Transformer recovery after low-rank of the floor choice PyTorch runtime](transformer-lowrank-choice-recovery-runtime.md) times those six rows under NumPy and PyTorch in one process. Its specification is [docs/specs/transformer-lowrank-choice-recovery-runtime.md](../specs/transformer-lowrank-choice-recovery-runtime.md).
 
 [Transformer longer recovery after low-rank of the floor choice](transformer-lowrank-choice-longer-recovery.md) recovers the factored prune-30% nets for 800 Adam steps. It does not replace the 400-step post-factor recovery notes or the published transformer table. Its specification is [docs/specs/transformer-lowrank-choice-longer-recovery.md](../specs/transformer-lowrank-choice-longer-recovery.md).
+
+[Transformer longer recovery after low-rank of the floor choice PyTorch runtime](transformer-lowrank-choice-longer-recovery-runtime.md) times those eight rows under NumPy and PyTorch in one process. Its specification is [docs/specs/transformer-lowrank-choice-longer-recovery-runtime.md](../specs/transformer-lowrank-choice-longer-recovery-runtime.md).

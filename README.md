@@ -285,6 +285,15 @@ python -m nef.transformer.lowrank_choice_longer_recovery --quality-floor 0.99 --
 
 This keeps the first recovery at 400 steps, factors the recovered prune-30% nets, then recovers those factored nets for 800 Adam steps from the factored weights. The 400-step post-factor rows stay as gated references. The measured note is [docs/report/transformer-lowrank-choice-longer-recovery.md](docs/report/transformer-lowrank-choice-longer-recovery.md). Spec: [docs/specs/transformer-lowrank-choice-longer-recovery.md](docs/specs/transformer-lowrank-choice-longer-recovery.md). The published transformer table is unchanged.
 
+## Time the longer post-factor recovery rows under PyTorch
+
+```bash
+pip install -e ".[parity]"
+python -m nef.transformer.lowrank_choice_longer_recovery_runtime --quality-floor 0.99 --publish docs/report
+```
+
+This rebuilds the eight longer post-factor recovery rows and times each one under NumPy, then PyTorch, on CPU, float64, one thread. Accuracy must match within 1e-12, and the NumPy accuracies must match the longer post-factor recovery note. The measured note is [docs/report/transformer-lowrank-choice-longer-recovery-runtime.md](docs/report/transformer-lowrank-choice-longer-recovery-runtime.md). Spec: [docs/specs/transformer-lowrank-choice-longer-recovery-runtime.md](docs/specs/transformer-lowrank-choice-longer-recovery-runtime.md).
+
 ## Time the transformer grid on a CUDA device
 
 ```bash

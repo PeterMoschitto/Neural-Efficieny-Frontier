@@ -60,4 +60,4 @@ INT8 of any recovered combination, GPU timing, and changing the floor.
 
 ## Handoff
 
-Status: pinned, not yet executed. Decisions in this file must not change after measured scores land.
+Status: executed. Measured results are in `docs/report/transformer-lowrank-choice-longer-recovery-runtime.md`. Both 800-step factored rows still clear 0.8657 at 0.8743 and 0.8683. Both stay slower than `ffn prune 30% + recover` on both kernels. Both runtimes chose **ffn prune 30% + recover**, accuracy 0.8688. NumPy measured 3751.2 examples per second. PyTorch measured 11153.8. The NumPy-only speed win of the 800-step 0.25 row did not survive this re-time. Decisions in this file were not changed after those scores.
