@@ -22,4 +22,4 @@ The NumPy combination longer-recovery note, the 400-step combination tables, and
 
 ## What this does not say
 
-This host has no CUDA device. GPU timing is still unmeasured. The recovery budget stayed 800 steps. This run recovered only the two combination rows that missed the floor after 400 steps.
+The transformer GPU protocol is [37-transformer-gpu.md](37-transformer-gpu.md). This host published a no-CUDA status note rather than inventing device timings. The recovery budget stayed 800 steps. This run recovered only the two combination rows that missed the floor after 400 steps.

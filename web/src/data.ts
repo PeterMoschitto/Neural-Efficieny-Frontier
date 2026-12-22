@@ -107,6 +107,18 @@ export const gpuProbe: GpuProbe = {
   measured: false,
 }
 
+/** Published transformer GPU probe from the cloud host. Replace when a CUDA run lands. */
+export const transformerGpuProbe: GpuProbe = {
+  cudaAvailable: false,
+  deviceCount: 0,
+  deviceName: null,
+  torchVersion: '2.15.0+cu132',
+  cudaBuild: '13.2',
+  nvmlAvailable: false,
+  nvmlDetail: 'NVML unavailable: NVML Shared Library Not Found',
+  measured: false,
+}
+
 export const frontierRows: FrontierRow[] = [
   { name: 'baseline', accuracy: 0.8827, agreement: 1.0, flops: 218368, bytes: 875088, p50Ms: 0.24, throughput: 260309.4, frontier: false },
   { name: 'int8 dequant', accuracy: 0.8825, agreement: 0.9968, flops: 218368, bytes: 112416, p50Ms: 0.238, throughput: 265830.9, frontier: false },
