@@ -23,12 +23,14 @@ import {
   block0SameBlockRows,
   block1HeadBlock0FfnRows,
   combinationLongerRecoveryRows,
+  int8ChoiceRows,
   block0SameBlockRuntimeRows,
   block1HeadBlock0FfnRuntimeRows,
   combinationLongerRecoveryRuntimeRows,
   TRANSFORMER_BASELINE,
   TRANSFORMER_CHOSEN,
   TRANSFORMER_FLOOR,
+  TRANSFORMER_INT8_CHOICE,
   TRANSFORMER_LONGER_CHOSEN,
   frontierRows,
   gpuProbe,
@@ -615,6 +617,43 @@ function App() {
                 </tbody>
               </table>
               </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                A separate run quantized the floor choice itself. Both INT8
+                paths cleared {TRANSFORMER_FLOOR} at 0.8691. Scaled INT8 stored
+                88,224 bytes and measured 3,579.0/s, faster than the same-run
+                float choice at 3,417.8/s. This table chooses{' '}
+                {TRANSFORMER_INT8_CHOICE}. The published transformer table
+                above still chooses {TRANSFORMER_CHOSEN}.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">FLOPs</th>
+                    <th className="num">Bytes</th>
+                    <th className="num">p50 ms</th>
+                    <th className="num">Throughput /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {int8ChoiceRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={row.chosen ? 'chosen' : undefined}
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{row.flops.toLocaleString('en-US')}</td>
+                      <td className="num">{row.bytes.toLocaleString('en-US')}</td>
+                      <td className="num">{row.p50Ms.toFixed(3)}</td>
+                      <td className="num">{formatThroughput(row.throughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
             </>
           )}
 
@@ -1168,6 +1207,16 @@ function App() {
                 The transformer GPU protocol is implemented. This host has a
                 CUDA wheel and no CUDA device, so the published note records the
                 probe instead of inventing latency, VRAM, or energy.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>INT8 of the floor choice clears and wins this run</h3>
+              <p>
+                Quantizing ffn prune 30% plus recovery scored 0.8691 on both
+                INT8 paths and cleared 0.8657. Scaled INT8 stored 88,224 bytes
+                and measured 3,579.0/s, ahead of the same-run float choice at
+                3,417.8/s. The published transformer table still chooses the
+                float row.
               </p>
             </article>
             <article className="finding">

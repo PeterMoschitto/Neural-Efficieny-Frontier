@@ -226,6 +226,14 @@ python -m nef.transformer.combination_longer_recovery_runtime --quality-floor 0.
 
 This rebuilds the six combination longer-recovery rows and times each one under NumPy, then PyTorch, on CPU, float64, one thread. Accuracy must match within 1e-12, and the NumPy accuracies must match the combination longer-recovery note. The measured note is [docs/report/transformer-combination-longer-recovery-runtime.md](docs/report/transformer-combination-longer-recovery-runtime.md). Spec: [docs/specs/transformer-combination-longer-recovery-runtime.md](docs/specs/transformer-combination-longer-recovery-runtime.md).
 
+## Time INT8 of the transformer floor choice
+
+```bash
+python -m nef.transformer.int8_choice --quality-floor 0.99 --publish docs/report
+```
+
+This recovers `ffn prune 30%` for 400 Adam steps, then times that float row plus dequant and scaled INT8 of the same recovered weights. The measured note is [docs/report/transformer-int8-choice.md](docs/report/transformer-int8-choice.md). Spec: [docs/specs/transformer-int8-choice.md](docs/specs/transformer-int8-choice.md). The published transformer table is unchanged.
+
 ## Time the transformer grid on a CUDA device
 
 ```bash

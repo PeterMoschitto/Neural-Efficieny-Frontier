@@ -47,3 +47,5 @@ A fresh run also writes `experiments/runs/frontier/`, which is gitignored. The c
 [Transformer combination longer recovery PyTorch runtime](transformer-combination-longer-recovery-runtime.md) times those six rows under NumPy and PyTorch in one process. Its specification is [docs/specs/transformer-combination-longer-recovery-runtime.md](../specs/transformer-combination-longer-recovery-runtime.md).
 
 [Transformer GPU protocol](transformer-gpu.md) times the published transformer grid on a CUDA device when one is present, with VRAM, utilization, and energy when NVML returns samples. On a host without CUDA it is a status note, not a timing table. Its specification is [docs/specs/transformer-gpu.md](../specs/transformer-gpu.md).
+
+[Transformer INT8 of the floor choice](transformer-int8-choice.md) quantizes `ffn prune 30% + recover` with dequant and scaled INT8. It does not replace the published transformer table. Its specification is [docs/specs/transformer-int8-choice.md](../specs/transformer-int8-choice.md).

@@ -65,4 +65,4 @@ Low-rank of the recovered choice, INT8 of any other recovered combination, a new
 
 ## Handoff
 
-Status: pinned, not yet executed.
+Status: executed. Measured results are in `docs/report/transformer-int8-choice.md`. `ffn prune 30% + recover` repeated 0.8688. Both INT8 paths scored 0.8691 and cleared 0.8657. Dequant measured 3540.1 examples per second. Scaled measured 3579.0 and stored 88224 bytes. Both were faster than the same-run float choice at 3417.8. This run chooses `int8 scaled of ffn prune 30% + recover`. The published transformer choice is unchanged. Decisions in this file were not changed after those scores.
