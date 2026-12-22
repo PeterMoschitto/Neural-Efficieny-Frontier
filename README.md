@@ -243,6 +243,14 @@ python -m nef.transformer.int8_choice_runtime --quality-floor 0.99 --publish doc
 
 This rebuilds the four INT8-of-choice rows and times each one under NumPy, then PyTorch, on CPU, float64, one thread. Accuracy must match within 1e-12, and the NumPy accuracies must match the INT8-of-choice note. The measured note is [docs/report/transformer-int8-choice-runtime.md](docs/report/transformer-int8-choice-runtime.md). Spec: [docs/specs/transformer-int8-choice-runtime.md](docs/specs/transformer-int8-choice-runtime.md).
 
+## Time low-rank of the transformer floor choice
+
+```bash
+python -m nef.transformer.lowrank_choice --quality-floor 0.99 --publish docs/report
+```
+
+This recovers `ffn prune 30%` for 400 Adam steps, then times that float row plus explicit FFN factors at 0.5 and 0.25 of the same recovered weights. The measured note is [docs/report/transformer-lowrank-choice.md](docs/report/transformer-lowrank-choice.md). Spec: [docs/specs/transformer-lowrank-choice.md](docs/specs/transformer-lowrank-choice.md). The published transformer table is unchanged.
+
 ## Time the transformer grid on a CUDA device
 
 ```bash

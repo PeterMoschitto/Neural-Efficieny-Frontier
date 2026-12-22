@@ -74,4 +74,4 @@ INT8 of any other recovered combination, recovery after factoring, a new recover
 
 ## Handoff
 
-Status: pinned, not yet executed. Decisions in this file must not change after measured scores land.
+Status: executed. Measured results are in `docs/report/transformer-lowrank-choice.md`. `ffn prune 30% + recover` repeated 0.8688. Low-rank 0.5 scored 0.8614 and missed 0.8657. Low-rank 0.25 scored 0.8137 and missed. Both factored rows were faster than the same-run float choice at 3164.8/s (3729.3 and 3659.2). This run chooses `ffn prune 30% + recover`. The published transformer choice is unchanged. Decisions in this file were not changed after those scores.

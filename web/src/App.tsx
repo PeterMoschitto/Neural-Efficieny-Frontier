@@ -25,6 +25,7 @@ import {
   combinationLongerRecoveryRows,
   int8ChoiceRows,
   int8ChoiceRuntimeRows,
+  lowrankChoiceRows,
   block0SameBlockRuntimeRows,
   block1HeadBlock0FfnRuntimeRows,
   combinationLongerRecoveryRuntimeRows,
@@ -33,6 +34,7 @@ import {
   TRANSFORMER_FLOOR,
   TRANSFORMER_INT8_CHOICE,
   TRANSFORMER_INT8_RUNTIME_CHOICE,
+  TRANSFORMER_LOWRANK_CHOICE,
   TRANSFORMER_LONGER_CHOSEN,
   frontierRows,
   gpuProbe,
@@ -656,6 +658,44 @@ function App() {
                 </tbody>
               </table>
               </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                A separate run applied explicit FFN factors to the floor
+                choice. Low-rank 0.5 scored 0.8614 and low-rank 0.25 scored
+                0.8137, so both miss {TRANSFORMER_FLOOR}. Both were faster
+                than the same-run float choice at 3,164.8/s. Without
+                post-factor recovery this table keeps choosing{' '}
+                {TRANSFORMER_LOWRANK_CHOICE}. The published transformer table
+                above still chooses {TRANSFORMER_CHOSEN}.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">FLOPs</th>
+                    <th className="num">Bytes</th>
+                    <th className="num">p50 ms</th>
+                    <th className="num">Throughput /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lowrankChoiceRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={row.chosen ? 'chosen' : undefined}
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{row.flops.toLocaleString('en-US')}</td>
+                      <td className="num">{row.bytes.toLocaleString('en-US')}</td>
+                      <td className="num">{row.p50Ms.toFixed(3)}</td>
+                      <td className="num">{formatThroughput(row.throughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
             </>
           )}
 
@@ -1256,6 +1296,16 @@ function App() {
                 picks dequant INT8 on both kernels instead; scaled stayed
                 slower than the float choice there. The published transformer
                 table still chooses the float row.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>Low-rank of the floor choice misses without recovery</h3>
+              <p>
+                Explicit factors of ffn prune 30% plus recovery scored 0.8614
+                at fraction 0.5 and 0.8137 at 0.25, so both miss 0.8657. Both
+                were faster than the same-run float choice. Without a
+                post-factor recovery this NumPy run keeps the float recovered
+                prune. The published transformer table is unchanged.
               </p>
             </article>
             <article className="finding">
