@@ -260,6 +260,14 @@ python -m nef.transformer.lowrank_choice_runtime --quality-floor 0.99 --publish 
 
 This rebuilds the four low-rank-of-choice rows and times each one under NumPy, then PyTorch, on CPU, float64, one thread. Accuracy must match within 1e-12, and the NumPy accuracies must match the low-rank-of-choice note. The measured note is [docs/report/transformer-lowrank-choice-runtime.md](docs/report/transformer-lowrank-choice-runtime.md). Spec: [docs/specs/transformer-lowrank-choice-runtime.md](docs/specs/transformer-lowrank-choice-runtime.md).
 
+## Time recovery after low-rank of the transformer floor choice
+
+```bash
+python -m nef.transformer.lowrank_choice_recovery --quality-floor 0.99 --publish docs/report
+```
+
+This recovers `ffn prune 30%` for 400 Adam steps, factors the recovered FFN maps at 0.5 and 0.25, then recovers those factored nets for another 400 steps. The measured note is [docs/report/transformer-lowrank-choice-recovery.md](docs/report/transformer-lowrank-choice-recovery.md). Spec: [docs/specs/transformer-lowrank-choice-recovery.md](docs/specs/transformer-lowrank-choice-recovery.md). The published transformer table is unchanged.
+
 ## Time the transformer grid on a CUDA device
 
 ```bash
