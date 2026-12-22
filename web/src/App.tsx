@@ -27,6 +27,7 @@ import {
   int8ChoiceRuntimeRows,
   lowrankChoiceRows,
   lowrankChoiceRuntimeRows,
+  lowrankChoiceRecoveryRows,
   block0SameBlockRuntimeRows,
   block1HeadBlock0FfnRuntimeRows,
   combinationLongerRecoveryRuntimeRows,
@@ -37,6 +38,7 @@ import {
   TRANSFORMER_INT8_RUNTIME_CHOICE,
   TRANSFORMER_LOWRANK_CHOICE,
   TRANSFORMER_LOWRANK_RUNTIME_CHOICE,
+  TRANSFORMER_LOWRANK_RECOVERY_CHOICE,
   TRANSFORMER_LONGER_CHOSEN,
   frontierRows,
   gpuProbe,
@@ -683,6 +685,42 @@ function App() {
                 </thead>
                 <tbody>
                   {lowrankChoiceRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={row.chosen ? 'chosen' : undefined}
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{row.flops.toLocaleString('en-US')}</td>
+                      <td className="num">{row.bytes.toLocaleString('en-US')}</td>
+                      <td className="num">{row.p50Ms.toFixed(3)}</td>
+                      <td className="num">{formatThroughput(row.throughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                A second 400-step recovery ran on those factored nets. Low-rank
+                0.5 rose to 0.8630 and low-rank 0.25 to 0.8639, so both still
+                miss {TRANSFORMER_FLOOR}. This table keeps choosing{' '}
+                {TRANSFORMER_LOWRANK_RECOVERY_CHOICE}. The published transformer
+                table above still chooses {TRANSFORMER_CHOSEN}.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">FLOPs</th>
+                    <th className="num">Bytes</th>
+                    <th className="num">p50 ms</th>
+                    <th className="num">Throughput /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lowrankChoiceRecoveryRows.map((row) => (
                     <tr
                       key={row.name}
                       className={row.chosen ? 'chosen' : undefined}
@@ -1345,6 +1383,15 @@ function App() {
                 dual-kernel re-time keeps the miss and picks the float
                 recovered prune on both kernels; the low-rank speed win did
                 not survive. The published transformer table is unchanged.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>Post-factor recovery still misses the floor</h3>
+              <p>
+                A second 400-step recovery raised the factored rows from 0.8614
+                and 0.8137 to 0.8630 and 0.8639. Both still miss 0.8657, so this
+                NumPy run keeps the float recovered prune. The published
+                transformer table is unchanged.
               </p>
             </article>
             <article className="finding">

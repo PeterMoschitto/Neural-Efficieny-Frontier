@@ -55,3 +55,5 @@ A fresh run also writes `experiments/runs/frontier/`, which is gitignored. The c
 [Transformer low-rank of the floor choice](transformer-lowrank-choice.md) applies explicit FFN factors at 0.5 and 0.25 to `ffn prune 30% + recover`. It does not replace the published transformer table. Its specification is [docs/specs/transformer-lowrank-choice.md](../specs/transformer-lowrank-choice.md).
 
 [Transformer low-rank of the floor choice PyTorch runtime](transformer-lowrank-choice-runtime.md) times those four rows under NumPy and PyTorch in one process. Its specification is [docs/specs/transformer-lowrank-choice-runtime.md](../specs/transformer-lowrank-choice-runtime.md).
+
+[Transformer recovery after low-rank of the floor choice](transformer-lowrank-choice-recovery.md) recovers the factored prune-30% nets for another 400 Adam steps. It does not replace the published transformer table or the unrecovered low-rank-of-choice notes. Its specification is [docs/specs/transformer-lowrank-choice-recovery.md](../specs/transformer-lowrank-choice-recovery.md).
