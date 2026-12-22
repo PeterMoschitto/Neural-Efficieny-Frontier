@@ -97,6 +97,7 @@ export const TRANSFORMER_LONGER_CHOSEN = 'head prune 1 + ffn prune 30% + recover
 export const TRANSFORMER_INT8_CHOICE = 'int8 scaled of ffn prune 30% + recover'
 export const TRANSFORMER_INT8_RUNTIME_CHOICE = 'int8 of ffn prune 30% + recover'
 export const TRANSFORMER_LOWRANK_CHOICE = 'ffn prune 30% + recover'
+export const TRANSFORMER_LOWRANK_RUNTIME_CHOICE = 'ffn prune 30% + recover'
 
 /** Published probe from the cloud host. Replace when a CUDA run lands. */
 export const gpuProbe: GpuProbe = {
@@ -288,6 +289,13 @@ export const lowrankChoiceRows: LongerRecoveryRow[] = [
   { name: 'ffn prune 30% + recover', accuracy: 0.8688, flops: 2147072, bytes: 498160, p50Ms: 20.138, throughput: 3164.8, chosen: true },
   { name: 'ffn low-rank 0.5 of ffn prune 30% + recover', accuracy: 0.8614, flops: 2033920, bytes: 472560, p50Ms: 17.137, throughput: 3729.3 },
   { name: 'ffn low-rank 0.25 of ffn prune 30% + recover', accuracy: 0.8137, flops: 1698816, bytes: 393200, p50Ms: 17.450, throughput: 3659.2 },
+]
+
+export const lowrankChoiceRuntimeRows: RuntimeRow[] = [
+  { name: 'baseline', accuracy: 0.8744, flops: 2477824, bytes: 576592, numpyThroughput: 2526.0, torchThroughput: 8861.0 },
+  { name: 'ffn prune 30% + recover', accuracy: 0.8688, flops: 2147072, bytes: 498160, numpyThroughput: 3511.8, torchThroughput: 10627.7 },
+  { name: 'ffn low-rank 0.5 of ffn prune 30% + recover', accuracy: 0.8614, flops: 2033920, bytes: 472560, numpyThroughput: 3413.7, torchThroughput: 10095.0 },
+  { name: 'ffn low-rank 0.25 of ffn prune 30% + recover', accuracy: 0.8137, flops: 1698816, bytes: 393200, numpyThroughput: 3512.5, torchThroughput: 10363.8 },
 ]
 
 export const sameBlockRows: LongerRecoveryRow[] = [

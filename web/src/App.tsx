@@ -26,6 +26,7 @@ import {
   int8ChoiceRows,
   int8ChoiceRuntimeRows,
   lowrankChoiceRows,
+  lowrankChoiceRuntimeRows,
   block0SameBlockRuntimeRows,
   block1HeadBlock0FfnRuntimeRows,
   combinationLongerRecoveryRuntimeRows,
@@ -35,6 +36,7 @@ import {
   TRANSFORMER_INT8_CHOICE,
   TRANSFORMER_INT8_RUNTIME_CHOICE,
   TRANSFORMER_LOWRANK_CHOICE,
+  TRANSFORMER_LOWRANK_RUNTIME_CHOICE,
   TRANSFORMER_LONGER_CHOSEN,
   frontierRows,
   gpuProbe,
@@ -1043,6 +1045,42 @@ function App() {
                 </tbody>
               </table>
               </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                The low-rank-of-choice rows were timed again under NumPy and
+                PyTorch. Both factor fractions still miss {TRANSFORMER_FLOOR}.
+                Both runtimes pick {TRANSFORMER_LOWRANK_RUNTIME_CHOICE}. The
+                NumPy-only note&apos;s low-rank speed win did not survive this
+                re-time.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">NumPy /s</th>
+                    <th className="num">PyTorch /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lowrankChoiceRuntimeRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={
+                        row.name === TRANSFORMER_LOWRANK_RUNTIME_CHOICE
+                          ? 'chosen'
+                          : undefined
+                      }
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{formatThroughput(row.numpyThroughput)}</td>
+                      <td className="num">{formatThroughput(row.torchThroughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
               <div className="gpu-status" id="transformer-gpu">
                 <p>
                   The transformer GPU protocol times the same published
@@ -1302,10 +1340,11 @@ function App() {
               <h3>Low-rank of the floor choice misses without recovery</h3>
               <p>
                 Explicit factors of ffn prune 30% plus recovery scored 0.8614
-                at fraction 0.5 and 0.8137 at 0.25, so both miss 0.8657. Both
-                were faster than the same-run float choice. Without a
-                post-factor recovery this NumPy run keeps the float recovered
-                prune. The published transformer table is unchanged.
+                at fraction 0.5 and 0.8137 at 0.25, so both miss 0.8657. The
+                NumPy-only note looked faster than the float choice. The
+                dual-kernel re-time keeps the miss and picks the float
+                recovered prune on both kernels; the low-rank speed win did
+                not survive. The published transformer table is unchanged.
               </p>
             </article>
             <article className="finding">
