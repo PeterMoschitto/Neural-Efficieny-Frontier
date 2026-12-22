@@ -53,3 +53,5 @@ A fresh run also writes `experiments/runs/frontier/`, which is gitignored. The c
 [Transformer INT8 of the floor choice PyTorch runtime](transformer-int8-choice-runtime.md) times those four rows under NumPy and PyTorch in one process. Its specification is [docs/specs/transformer-int8-choice-runtime.md](../specs/transformer-int8-choice-runtime.md).
 
 [Transformer low-rank of the floor choice](transformer-lowrank-choice.md) applies explicit FFN factors at 0.5 and 0.25 to `ffn prune 30% + recover`. It does not replace the published transformer table. Its specification is [docs/specs/transformer-lowrank-choice.md](../specs/transformer-lowrank-choice.md).
+
+[Transformer low-rank of the floor choice PyTorch runtime](transformer-lowrank-choice-runtime.md) times those four rows under NumPy and PyTorch in one process. Its specification is [docs/specs/transformer-lowrank-choice-runtime.md](../specs/transformer-lowrank-choice-runtime.md).

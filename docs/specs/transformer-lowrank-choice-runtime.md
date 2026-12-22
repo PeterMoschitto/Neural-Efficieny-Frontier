@@ -60,4 +60,4 @@ Recovery after factoring, INT8 of any other recovered combination, a new recover
 
 ## Handoff
 
-Status: pinned, not yet executed. Decisions in this file must not change after measured scores land.
+Status: executed. Measured results are in `docs/report/transformer-lowrank-choice-runtime.md`. Both runtimes chose **ffn prune 30% + recover**, accuracy 0.8688. NumPy measured 3511.8 examples per second. PyTorch measured 10627.7. Both low-rank rows missed 0.8657 at 0.8614 and 0.8137. Neither factored row was faster than the float choice on both kernels; the NumPy-only note's low-rank speed win did not survive this re-time. Decisions in this file were not changed after those scores.
