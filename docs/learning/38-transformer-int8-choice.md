@@ -18,4 +18,4 @@ The published transformer report still chooses `ffn prune 30% + recover`. The ea
 
 ## What this does not say
 
-Scaled INT8 still multiplies float activations on this NumPy path. It does not claim an integer GEMM. Absolute throughputs move between hosts; the ranking inside this run is the claim. PyTorch re-time and GPU timing of these four rows are later checks. Low-rank of the recovered choice is out of this note.
+Scaled INT8 still multiplies float activations on this NumPy path. It does not claim an integer GEMM. Absolute throughputs move between hosts; the ranking inside this run is the claim. The dual-kernel re-time is [39-transformer-int8-choice-runtime.md](39-transformer-int8-choice-runtime.md). Both runtimes keep the clear and choose dequant INT8 instead of scaled. Low-rank of the recovered choice is out of this note.

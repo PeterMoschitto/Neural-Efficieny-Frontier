@@ -24,6 +24,7 @@ import {
   block1HeadBlock0FfnRows,
   combinationLongerRecoveryRows,
   int8ChoiceRows,
+  int8ChoiceRuntimeRows,
   block0SameBlockRuntimeRows,
   block1HeadBlock0FfnRuntimeRows,
   combinationLongerRecoveryRuntimeRows,
@@ -31,6 +32,7 @@ import {
   TRANSFORMER_CHOSEN,
   TRANSFORMER_FLOOR,
   TRANSFORMER_INT8_CHOICE,
+  TRANSFORMER_INT8_RUNTIME_CHOICE,
   TRANSFORMER_LONGER_CHOSEN,
   frontierRows,
   gpuProbe,
@@ -965,6 +967,42 @@ function App() {
                 </tbody>
               </table>
               </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                The INT8-of-choice rows were timed again under NumPy and
+                PyTorch. Both INT8 paths cleared {TRANSFORMER_FLOOR} at 0.8691.
+                Both runtimes pick {TRANSFORMER_INT8_RUNTIME_CHOICE}. Scaled
+                INT8 stayed slower than the float choice on both kernels. The
+                NumPy-only note still records a scaled win.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">NumPy /s</th>
+                    <th className="num">PyTorch /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {int8ChoiceRuntimeRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={
+                        row.name === TRANSFORMER_INT8_RUNTIME_CHOICE
+                          ? 'chosen'
+                          : undefined
+                      }
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{formatThroughput(row.numpyThroughput)}</td>
+                      <td className="num">{formatThroughput(row.torchThroughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
               <div className="gpu-status" id="transformer-gpu">
                 <p>
                   The transformer GPU protocol times the same published
@@ -1213,10 +1251,11 @@ function App() {
               <h3>INT8 of the floor choice clears and wins this run</h3>
               <p>
                 Quantizing ffn prune 30% plus recovery scored 0.8691 on both
-                INT8 paths and cleared 0.8657. Scaled INT8 stored 88,224 bytes
-                and measured 3,579.0/s, ahead of the same-run float choice at
-                3,417.8/s. The published transformer table still chooses the
-                float row.
+                INT8 paths and cleared 0.8657. The NumPy-only note chose scaled
+                INT8 at 3,579.0/s. The dual-kernel re-time keeps the clear and
+                picks dequant INT8 on both kernels instead; scaled stayed
+                slower than the float choice there. The published transformer
+                table still chooses the float row.
               </p>
             </article>
             <article className="finding">
