@@ -99,6 +99,7 @@ export const TRANSFORMER_INT8_RUNTIME_CHOICE = 'int8 of ffn prune 30% + recover'
 export const TRANSFORMER_LOWRANK_CHOICE = 'ffn prune 30% + recover'
 export const TRANSFORMER_LOWRANK_RUNTIME_CHOICE = 'ffn prune 30% + recover'
 export const TRANSFORMER_LOWRANK_RECOVERY_CHOICE = 'ffn prune 30% + recover'
+export const TRANSFORMER_LOWRANK_RECOVERY_RUNTIME_CHOICE = 'ffn prune 30% + recover'
 
 /** Published probe from the cloud host. Replace when a CUDA run lands. */
 export const gpuProbe: GpuProbe = {
@@ -306,6 +307,15 @@ export const lowrankChoiceRecoveryRows: LongerRecoveryRow[] = [
   { name: 'ffn low-rank 0.5 of ffn prune 30% + recover + recover', accuracy: 0.8630, flops: 2033920, bytes: 472560, p50Ms: 17.272, throughput: 3702.2 },
   { name: 'ffn low-rank 0.25 of ffn prune 30% + recover', accuracy: 0.8137, flops: 1698816, bytes: 393200, p50Ms: 16.712, throughput: 3825.9 },
   { name: 'ffn low-rank 0.25 of ffn prune 30% + recover + recover', accuracy: 0.8639, flops: 1698816, bytes: 393200, p50Ms: 16.724, throughput: 3820.4 },
+]
+
+export const lowrankChoiceRecoveryRuntimeRows: RuntimeRow[] = [
+  { name: 'baseline', accuracy: 0.8744, flops: 2477824, bytes: 576592, numpyThroughput: 2890.1, torchThroughput: 9924.8 },
+  { name: 'ffn prune 30% + recover', accuracy: 0.8688, flops: 2147072, bytes: 498160, numpyThroughput: 3789.6, torchThroughput: 11434.0 },
+  { name: 'ffn low-rank 0.5 of ffn prune 30% + recover', accuracy: 0.8614, flops: 2033920, bytes: 472560, numpyThroughput: 3805.2, torchThroughput: 11261.9 },
+  { name: 'ffn low-rank 0.5 of ffn prune 30% + recover + recover', accuracy: 0.8630, flops: 2033920, bytes: 472560, numpyThroughput: 3715.6, torchThroughput: 10896.9 },
+  { name: 'ffn low-rank 0.25 of ffn prune 30% + recover', accuracy: 0.8137, flops: 1698816, bytes: 393200, numpyThroughput: 3808.0, torchThroughput: 11192.5 },
+  { name: 'ffn low-rank 0.25 of ffn prune 30% + recover + recover', accuracy: 0.8639, flops: 1698816, bytes: 393200, numpyThroughput: 3823.9, torchThroughput: 11526.2 },
 ]
 
 export const sameBlockRows: LongerRecoveryRow[] = [

@@ -268,6 +268,15 @@ python -m nef.transformer.lowrank_choice_recovery --quality-floor 0.99 --publish
 
 This recovers `ffn prune 30%` for 400 Adam steps, factors the recovered FFN maps at 0.5 and 0.25, then recovers those factored nets for another 400 steps. The measured note is [docs/report/transformer-lowrank-choice-recovery.md](docs/report/transformer-lowrank-choice-recovery.md). Spec: [docs/specs/transformer-lowrank-choice-recovery.md](docs/specs/transformer-lowrank-choice-recovery.md). The published transformer table is unchanged.
 
+## Time the post-factor recovery rows under PyTorch
+
+```bash
+pip install -e ".[parity]"
+python -m nef.transformer.lowrank_choice_recovery_runtime --quality-floor 0.99 --publish docs/report
+```
+
+This rebuilds the six post-factor recovery rows and times each one under NumPy, then PyTorch, on CPU, float64, one thread. Accuracy must match within 1e-12, and the NumPy accuracies must match the post-factor recovery note. The measured note is [docs/report/transformer-lowrank-choice-recovery-runtime.md](docs/report/transformer-lowrank-choice-recovery-runtime.md). Spec: [docs/specs/transformer-lowrank-choice-recovery-runtime.md](docs/specs/transformer-lowrank-choice-recovery-runtime.md).
+
 ## Time the transformer grid on a CUDA device
 
 ```bash

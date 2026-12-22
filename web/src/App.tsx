@@ -28,6 +28,7 @@ import {
   lowrankChoiceRows,
   lowrankChoiceRuntimeRows,
   lowrankChoiceRecoveryRows,
+  lowrankChoiceRecoveryRuntimeRows,
   block0SameBlockRuntimeRows,
   block1HeadBlock0FfnRuntimeRows,
   combinationLongerRecoveryRuntimeRows,
@@ -39,6 +40,7 @@ import {
   TRANSFORMER_LOWRANK_CHOICE,
   TRANSFORMER_LOWRANK_RUNTIME_CHOICE,
   TRANSFORMER_LOWRANK_RECOVERY_CHOICE,
+  TRANSFORMER_LOWRANK_RECOVERY_RUNTIME_CHOICE,
   TRANSFORMER_LONGER_CHOSEN,
   frontierRows,
   gpuProbe,
@@ -1119,6 +1121,43 @@ function App() {
                 </tbody>
               </table>
               </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                The post-factor recovery rows were timed again under NumPy and
+                PyTorch. Both recovered factor rows still miss {TRANSFORMER_FLOOR}
+                at 0.8630 and 0.8639. Both runtimes pick{' '}
+                {TRANSFORMER_LOWRANK_RECOVERY_RUNTIME_CHOICE}. The recovered
+                0.25 row was faster than the float choice on both kernels and
+                still missed.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">NumPy /s</th>
+                    <th className="num">PyTorch /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lowrankChoiceRecoveryRuntimeRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={
+                        row.name === TRANSFORMER_LOWRANK_RECOVERY_RUNTIME_CHOICE
+                          ? 'chosen'
+                          : undefined
+                      }
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{formatThroughput(row.numpyThroughput)}</td>
+                      <td className="num">{formatThroughput(row.torchThroughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
               <div className="gpu-status" id="transformer-gpu">
                 <p>
                   The transformer GPU protocol times the same published
@@ -1389,9 +1428,11 @@ function App() {
               <h3>Post-factor recovery still misses the floor</h3>
               <p>
                 A second 400-step recovery raised the factored rows from 0.8614
-                and 0.8137 to 0.8630 and 0.8639. Both still miss 0.8657, so this
-                NumPy run keeps the float recovered prune. The published
-                transformer table is unchanged.
+                and 0.8137 to 0.8630 and 0.8639. Both still miss 0.8657. The
+                dual-kernel re-time keeps that miss on both kernels. The
+                recovered 0.25 row was faster than the float choice and still
+                missed, so both runtimes keep the float recovered prune. The
+                published transformer table is unchanged.
               </p>
             </article>
             <article className="finding">
