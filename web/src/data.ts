@@ -100,6 +100,8 @@ export const TRANSFORMER_LOWRANK_CHOICE = 'ffn prune 30% + recover'
 export const TRANSFORMER_LOWRANK_RUNTIME_CHOICE = 'ffn prune 30% + recover'
 export const TRANSFORMER_LOWRANK_RECOVERY_CHOICE = 'ffn prune 30% + recover'
 export const TRANSFORMER_LOWRANK_RECOVERY_RUNTIME_CHOICE = 'ffn prune 30% + recover'
+export const TRANSFORMER_LOWRANK_LONGER_CHOICE =
+  'ffn low-rank 0.25 of ffn prune 30% + recover + recover 800'
 
 /** Published probe from the cloud host. Replace when a CUDA run lands. */
 export const gpuProbe: GpuProbe = {
@@ -307,6 +309,17 @@ export const lowrankChoiceRecoveryRows: LongerRecoveryRow[] = [
   { name: 'ffn low-rank 0.5 of ffn prune 30% + recover + recover', accuracy: 0.8630, flops: 2033920, bytes: 472560, p50Ms: 17.272, throughput: 3702.2 },
   { name: 'ffn low-rank 0.25 of ffn prune 30% + recover', accuracy: 0.8137, flops: 1698816, bytes: 393200, p50Ms: 16.712, throughput: 3825.9 },
   { name: 'ffn low-rank 0.25 of ffn prune 30% + recover + recover', accuracy: 0.8639, flops: 1698816, bytes: 393200, p50Ms: 16.724, throughput: 3820.4 },
+]
+
+export const lowrankChoiceLongerRecoveryRows: LongerRecoveryRow[] = [
+  { name: 'baseline', accuracy: 0.8744, flops: 2477824, bytes: 576592, p50Ms: 22.251, throughput: 2872.7 },
+  { name: 'ffn prune 30% + recover', accuracy: 0.8688, flops: 2147072, bytes: 498160, p50Ms: 17.109, throughput: 3727.2 },
+  { name: 'ffn low-rank 0.5 of ffn prune 30% + recover', accuracy: 0.8614, flops: 2033920, bytes: 472560, p50Ms: 17.055, throughput: 3739.5 },
+  { name: 'ffn low-rank 0.5 of ffn prune 30% + recover + recover', accuracy: 0.8630, flops: 2033920, bytes: 472560, p50Ms: 17.291, throughput: 3688.2 },
+  { name: 'ffn low-rank 0.5 of ffn prune 30% + recover + recover 800', accuracy: 0.8743, flops: 2033920, bytes: 472560, p50Ms: 17.527, throughput: 3648.5 },
+  { name: 'ffn low-rank 0.25 of ffn prune 30% + recover', accuracy: 0.8137, flops: 1698816, bytes: 393200, p50Ms: 16.700, throughput: 3826.3 },
+  { name: 'ffn low-rank 0.25 of ffn prune 30% + recover + recover', accuracy: 0.8639, flops: 1698816, bytes: 393200, p50Ms: 16.873, throughput: 3789.6 },
+  { name: 'ffn low-rank 0.25 of ffn prune 30% + recover + recover 800', accuracy: 0.8683, flops: 1698816, bytes: 393200, p50Ms: 17.072, throughput: 3747.7, chosen: true },
 ]
 
 export const lowrankChoiceRecoveryRuntimeRows: RuntimeRow[] = [
