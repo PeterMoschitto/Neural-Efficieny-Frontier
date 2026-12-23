@@ -311,6 +311,14 @@ python -m nef.transformer.int8_recovered_combinations_runtime --quality-floor 0.
 
 This rebuilds the 17 INT8 recovered-combination rows and times each one under NumPy, then PyTorch, on CPU, float64, one thread. Accuracy must match within 1e-12, and the NumPy accuracies must match the INT8 recovered-combination note. The measured note is [docs/report/transformer-int8-recovered-combinations-runtime.md](docs/report/transformer-int8-recovered-combinations-runtime.md). Spec: [docs/specs/transformer-int8-recovered-combinations-runtime.md](docs/specs/transformer-int8-recovered-combinations-runtime.md).
 
+## Time INT8 of the recovered single-site transformer rows
+
+```bash
+python -m nef.transformer.int8_recovered_single_site --quality-floor 0.99 --publish docs/report
+```
+
+This rebuilds the recovered one-site rows and the two 800-step head recoveries whose published accuracy already clears the floor, then times dequant and scaled INT8 of each recovered net. The float rows are gated to their published accuracies. The measured note is [docs/report/transformer-int8-recovered-single-site.md](docs/report/transformer-int8-recovered-single-site.md). Spec: [docs/specs/transformer-int8-recovered-single-site.md](docs/specs/transformer-int8-recovered-single-site.md). The published transformer table is unchanged.
+
 ## Time the transformer grid on a CUDA device
 
 ```bash
