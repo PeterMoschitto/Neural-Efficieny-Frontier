@@ -27,6 +27,7 @@ import {
   int8ChoiceRuntimeRows,
   int8RecoveredCombinationRows,
   int8RecoveredCombinationRuntimeRows,
+  int8RecoveredSingleSiteRows,
   lowrankChoiceRows,
   lowrankChoiceRuntimeRows,
   lowrankChoiceRecoveryRows,
@@ -43,6 +44,7 @@ import {
   TRANSFORMER_INT8_RUNTIME_CHOICE,
   TRANSFORMER_INT8_RECOVERED_CHOICE,
   TRANSFORMER_INT8_RECOVERED_RUNTIME_CHOICE,
+  TRANSFORMER_INT8_SINGLE_SITE_CHOICE,
   TRANSFORMER_LOWRANK_CHOICE,
   TRANSFORMER_LOWRANK_RUNTIME_CHOICE,
   TRANSFORMER_LOWRANK_RECOVERY_CHOICE,
@@ -697,6 +699,46 @@ function App() {
                 </thead>
                 <tbody>
                   {int8RecoveredCombinationRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={row.chosen ? 'chosen' : undefined}
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{row.flops.toLocaleString('en-US')}</td>
+                      <td className="num">{row.bytes.toLocaleString('en-US')}</td>
+                      <td className="num">{row.p50Ms.toFixed(3)}</td>
+                      <td className="num">{formatThroughput(row.throughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                A later run quantized the recovered single-site rows that
+                already clear {TRANSFORMER_FLOOR}, plus the two 800-step head
+                recoveries that first cleared a miss. Both INT8 paths of every
+                recovered net cleared the floor. Every quantized row stayed
+                slower than the same-run float recovered prune. This NumPy run
+                chooses {TRANSFORMER_INT8_SINGLE_SITE_CHOICE} at 0.8688 and
+                3,756.4/s. The fastest quantized row was int8 of block 0 ffn
+                prune 30% + recover at 0.8689 and 3,308.4/s. The published
+                transformer table still chooses {TRANSFORMER_CHOSEN}.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">FLOPs</th>
+                    <th className="num">Bytes</th>
+                    <th className="num">p50 ms</th>
+                    <th className="num">Throughput /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {int8RecoveredSingleSiteRows.map((row) => (
                     <tr
                       key={row.name}
                       className={row.chosen ? 'chosen' : undefined}
@@ -1585,6 +1627,17 @@ function App() {
                 other quantized combinations stay slower than the float
                 recovered prune on both kernels. The published transformer
                 table is unchanged.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>INT8 of the recovered single-site rows clears the floor</h3>
+              <p>
+                The recovered one-site rows that already cleared 0.8657, and
+                the two 800-step head recoveries, kept every clear after
+                quantization. Every quantized row stayed slower than the
+                same-run float recovered prune at 3,756.4/s. This NumPy run
+                keeps {TRANSFORMER_INT8_SINGLE_SITE_CHOICE}. The published
+                transformer table is unchanged.
               </p>
             </article>
             <article className="finding">
