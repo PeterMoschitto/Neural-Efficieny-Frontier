@@ -65,3 +65,5 @@ A fresh run also writes `experiments/runs/frontier/`, which is gitignored. The c
 [Transformer longer recovery after low-rank of the floor choice PyTorch runtime](transformer-lowrank-choice-longer-recovery-runtime.md) times those eight rows under NumPy and PyTorch in one process. Its specification is [docs/specs/transformer-lowrank-choice-longer-recovery-runtime.md](../specs/transformer-lowrank-choice-longer-recovery-runtime.md).
 
 [Transformer INT8 of recovered head and FFN combinations](transformer-int8-recovered-combinations.md) quantizes the recovered head-and-FFN combinations that already clear the floor. It does not replace the published transformer table or the INT8-of-choice notes. Its specification is [docs/specs/transformer-int8-recovered-combinations.md](../specs/transformer-int8-recovered-combinations.md).
+
+[Transformer INT8 of recovered head and FFN combinations PyTorch runtime](transformer-int8-recovered-combinations-runtime.md) times those 17 rows under NumPy and PyTorch in one process. Its specification is [docs/specs/transformer-int8-recovered-combinations-runtime.md](../specs/transformer-int8-recovered-combinations-runtime.md).
