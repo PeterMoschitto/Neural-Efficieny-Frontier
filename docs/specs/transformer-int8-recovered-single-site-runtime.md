@@ -96,4 +96,4 @@ INT8 of a factored net, INT8 of an unrecovered one-site row, a new recovery budg
 
 ## Handoff
 
-Status: pinned, not executed. Measured results belong in `docs/report/transformer-int8-recovered-single-site-runtime.md` after the run. Decisions in this file are not changed after those scores.
+Status: executed. Measured results are in `docs/report/transformer-int8-recovered-single-site-runtime.md`. NumPy accuracies matched the published INT8 recovered single-site table. Both runtimes chose **ffn prune 30% + recover**, accuracy 0.8688. NumPy measured 3754.2 examples per second. PyTorch measured 11262.3. Every quantized row cleared 0.8657 and stayed slower than that float reference on both kernels. The fastest quantized NumPy row was `int8 of block 0 ffn prune 30% + recover` at 0.8689 and 3270.6. The fastest quantized PyTorch row was `int8 of head prune 1 + recover 800` at 0.8708 and 10557.8. The published transformer table is unchanged. Decisions in this file were not changed after those scores.
