@@ -26,6 +26,7 @@ import {
   int8ChoiceRows,
   int8ChoiceRuntimeRows,
   int8RecoveredCombinationRows,
+  int8RecoveredCombinationRuntimeRows,
   lowrankChoiceRows,
   lowrankChoiceRuntimeRows,
   lowrankChoiceRecoveryRows,
@@ -41,6 +42,7 @@ import {
   TRANSFORMER_INT8_CHOICE,
   TRANSFORMER_INT8_RUNTIME_CHOICE,
   TRANSFORMER_INT8_RECOVERED_CHOICE,
+  TRANSFORMER_INT8_RECOVERED_RUNTIME_CHOICE,
   TRANSFORMER_LOWRANK_CHOICE,
   TRANSFORMER_LOWRANK_RUNTIME_CHOICE,
   TRANSFORMER_LOWRANK_RECOVERY_CHOICE,
@@ -677,7 +679,8 @@ function App() {
                 chooses {TRANSFORMER_INT8_RECOVERED_CHOICE} at 0.8685 and
                 3,831.0/s, faster than the same-run float reference at
                 3,767.9/s. Scaled INT8 of that net stored 78,496 bytes and
-                measured 3,735.0/s. The published transformer table still
+                measured 3,735.0/s. The dual-kernel re-time keeps that dequant
+                choice on both kernels. The published transformer table still
                 chooses {TRANSFORMER_CHOSEN}.
               </p>
               <div className="table-wrap">
@@ -1278,6 +1281,44 @@ function App() {
                 </tbody>
               </table>
               </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                The INT8 recovered-combination rows were timed again under
+                NumPy and PyTorch. Both runtimes pick{' '}
+                {TRANSFORMER_INT8_RECOVERED_RUNTIME_CHOICE} at 0.8685. That row
+                stays faster than the same-run float recovered prune on both
+                kernels. Scaled INT8 of that net stored 78,496 bytes. The
+                kernels disagree on whether scaled INT8 is faster than the
+                float reference.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">NumPy /s</th>
+                    <th className="num">PyTorch /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {int8RecoveredCombinationRuntimeRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={
+                        row.name === TRANSFORMER_INT8_RECOVERED_RUNTIME_CHOICE
+                          ? 'chosen'
+                          : undefined
+                      }
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{formatThroughput(row.numpyThroughput)}</td>
+                      <td className="num">{formatThroughput(row.torchThroughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
               <div className="gpu-status" id="transformer-gpu">
                 <p>
                   The transformer GPU protocol times the same published
@@ -1537,10 +1578,12 @@ function App() {
               <h3>INT8 of the recovered combinations clears the floor</h3>
               <p>
                 Five recovered head-and-FFN combinations already cleared
-                0.8657. Quantizing them kept every clear. This NumPy run
+                0.8657. Quantizing them kept every clear. The NumPy-only run
                 chooses dequant INT8 of the 800-step combined row at 0.8685
-                and 3,831.0/s. The other quantized combinations stay slower
-                than the float recovered prune. The published transformer
+                and 3,831.0/s. The dual-kernel re-time keeps that choice on
+                both kernels: NumPy 3,855.6/s and PyTorch 12,867.9/s. The
+                other quantized combinations stay slower than the float
+                recovered prune on both kernels. The published transformer
                 table is unchanged.
               </p>
             </article>

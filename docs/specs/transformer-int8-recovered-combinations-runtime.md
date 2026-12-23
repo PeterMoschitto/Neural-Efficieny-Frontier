@@ -83,4 +83,4 @@ INT8 of a factored net, INT8 of a single-site recovered row, a new recovery budg
 
 ## Handoff
 
-Status: pinned, not executed. Measured results belong in `docs/report/transformer-int8-recovered-combinations-runtime.md` after the run. Decisions in this file are not changed after those scores.
+Status: executed. Measured results are in `docs/report/transformer-int8-recovered-combinations-runtime.md`. NumPy accuracies matched the published INT8 recovered-combination table. Both runtimes chose **int8 of head prune 1 + ffn prune 30% + recover 800**, accuracy 0.8685. NumPy measured 3855.6 examples per second. PyTorch measured 12867.9. That row stayed faster than the same-run float reference `ffn prune 30% + recover` on both kernels. Scaled INT8 of that net stored 78496 bytes. NumPy measured 3707.1, slower than the float reference. PyTorch measured 11747.5, faster than the float reference. The other quantized combinations cleared 0.8657 and stayed slower than the float reference on both kernels. The published transformer table is unchanged. Decisions in this file were not changed after those scores.
