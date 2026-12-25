@@ -106,4 +106,4 @@ INT8 of a factored row that still misses the floor, INT8 of an unrecovered facto
 
 ## Handoff
 
-Status: pinned, not executed. Measured results belong in `docs/report/transformer-int8-factored.md` after the run. Decisions in this file are not changed after those scores.
+Status: executed. Measured results are in `docs/report/transformer-int8-factored.md`. The four float factored rows repeated their published accuracies. Both INT8 paths of every factored net cleared 0.8657. This run chooses **int8 of ffn low-rank 0.25 of ffn prune 30% + recover + recover 800**, accuracy 0.8678, at 3756.6 examples per second. That row is faster than the same-run float reference `ffn prune 30% + recover` at 3745.2/s. Scaled INT8 of that net scored 0.8678, stored 76064 bytes, and measured 3603.3/s. The other quantized factored rows cleared the floor and stayed slower than the float reference. The published transformer table is unchanged. Decisions in this file were not changed after those scores.
