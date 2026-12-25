@@ -101,6 +101,7 @@ export const TRANSFORMER_INT8_RECOVERED_CHOICE =
 export const TRANSFORMER_INT8_RECOVERED_RUNTIME_CHOICE =
   'int8 of head prune 1 + ffn prune 30% + recover 800'
 export const TRANSFORMER_INT8_SINGLE_SITE_CHOICE = 'ffn prune 30% + recover'
+export const TRANSFORMER_INT8_SINGLE_SITE_RUNTIME_CHOICE = 'ffn prune 30% + recover'
 export const TRANSFORMER_LOWRANK_CHOICE = 'ffn prune 30% + recover'
 export const TRANSFORMER_LOWRANK_RUNTIME_CHOICE = 'ffn prune 30% + recover'
 export const TRANSFORMER_LOWRANK_RECOVERY_CHOICE = 'ffn prune 30% + recover'
@@ -418,6 +419,38 @@ export const int8RecoveredCombinationRuntimeRows: RuntimeRow[] = [
   { name: 'block 1 head prune 1 + block 0 ffn prune 30% + recover 800', accuracy: 0.8738, flops: 2154688, bytes: 504224, numpyThroughput: 3328.8, torchThroughput: 11033.2 },
   { name: 'int8 of block 1 head prune 1 + block 0 ffn prune 30% + recover 800', accuracy: 0.8742, flops: 2154688, bytes: 504224, numpyThroughput: 3313.9, torchThroughput: 10842.9 },
   { name: 'int8 scaled of block 1 head prune 1 + block 0 ffn prune 30% + recover 800', accuracy: 0.8742, flops: 2154688, bytes: 88832, numpyThroughput: 3209.2, torchThroughput: 9880.9 },
+]
+
+export const int8RecoveredSingleSiteRuntimeRows: RuntimeRow[] = [
+  { name: 'baseline', accuracy: 0.8744, flops: 2477824, bytes: 576592, numpyThroughput: 2867.4, torchThroughput: 9700.6 },
+  { name: 'ffn prune 30% + recover', accuracy: 0.8688, flops: 2147072, bytes: 498160, numpyThroughput: 3754.2, torchThroughput: 11262.3 },
+  { name: 'block 0 ffn prune 10% + recover', accuracy: 0.8728, flops: 2425600, bytes: 564208, numpyThroughput: 2984.0, torchThroughput: 9722.3 },
+  { name: 'int8 of block 0 ffn prune 10% + recover', accuracy: 0.8728, flops: 2425600, bytes: 564208, numpyThroughput: 2980.8, torchThroughput: 9956.6 },
+  { name: 'int8 scaled of block 0 ffn prune 10% + recover', accuracy: 0.8728, flops: 2425600, bytes: 97440, numpyThroughput: 2937.5, torchThroughput: 9226.1 },
+  { name: 'block 0 ffn prune 20% + recover', accuracy: 0.8727, flops: 2369024, bytes: 550792, numpyThroughput: 3127.9, torchThroughput: 10136.0 },
+  { name: 'int8 of block 0 ffn prune 20% + recover', accuracy: 0.8727, flops: 2369024, bytes: 550792, numpyThroughput: 3128.8, torchThroughput: 10012.9 },
+  { name: 'int8 scaled of block 0 ffn prune 20% + recover', accuracy: 0.8727, flops: 2369024, bytes: 95568, numpyThroughput: 3042.8, torchThroughput: 9427.2 },
+  { name: 'block 0 ffn prune 30% + recover', accuracy: 0.8691, flops: 2312448, bytes: 537376, numpyThroughput: 3295.9, torchThroughput: 10395.5 },
+  { name: 'int8 of block 0 ffn prune 30% + recover', accuracy: 0.8689, flops: 2312448, bytes: 537376, numpyThroughput: 3270.6, torchThroughput: 10080.5 },
+  { name: 'int8 scaled of block 0 ffn prune 30% + recover', accuracy: 0.8689, flops: 2312448, bytes: 93696, numpyThroughput: 3174.9, torchThroughput: 9277.8 },
+  { name: 'block 1 ffn prune 10% + recover', accuracy: 0.8721, flops: 2425600, bytes: 564208, numpyThroughput: 2981.3, torchThroughput: 9580.9 },
+  { name: 'int8 of block 1 ffn prune 10% + recover', accuracy: 0.8715, flops: 2425600, bytes: 564208, numpyThroughput: 2975.4, torchThroughput: 9541.3 },
+  { name: 'int8 scaled of block 1 ffn prune 10% + recover', accuracy: 0.8715, flops: 2425600, bytes: 97440, numpyThroughput: 2922.3, torchThroughput: 8904.7 },
+  { name: 'block 1 ffn prune 20% + recover', accuracy: 0.8742, flops: 2369024, bytes: 550792, numpyThroughput: 3096.3, torchThroughput: 10030.2 },
+  { name: 'int8 of block 1 ffn prune 20% + recover', accuracy: 0.8739, flops: 2369024, bytes: 550792, numpyThroughput: 3098.1, torchThroughput: 10053.3 },
+  { name: 'int8 scaled of block 1 ffn prune 20% + recover', accuracy: 0.8739, flops: 2369024, bytes: 95568, numpyThroughput: 3040.9, torchThroughput: 9332.6 },
+  { name: 'block 1 ffn prune 30% + recover', accuracy: 0.8722, flops: 2312448, bytes: 537376, numpyThroughput: 3218.5, torchThroughput: 10357.8 },
+  { name: 'int8 of block 1 ffn prune 30% + recover', accuracy: 0.8720, flops: 2312448, bytes: 537376, numpyThroughput: 3235.4, torchThroughput: 10377.2 },
+  { name: 'int8 scaled of block 1 ffn prune 30% + recover', accuracy: 0.8720, flops: 2312448, bytes: 93696, numpyThroughput: 3169.8, torchThroughput: 9562.4 },
+  { name: 'block 1 head prune 1 + recover', accuracy: 0.8678, flops: 2320064, bytes: 543440, numpyThroughput: 2878.6, torchThroughput: 10240.5 },
+  { name: 'int8 of block 1 head prune 1 + recover', accuracy: 0.8681, flops: 2320064, bytes: 543440, numpyThroughput: 2901.5, torchThroughput: 9940.7 },
+  { name: 'int8 scaled of block 1 head prune 1 + recover', accuracy: 0.8681, flops: 2320064, bytes: 94304, numpyThroughput: 2842.8, torchThroughput: 9157.1 },
+  { name: 'block 0 head prune 1 + recover 800', accuracy: 0.8716, flops: 2320064, bytes: 543440, numpyThroughput: 2872.3, torchThroughput: 10197.1 },
+  { name: 'int8 of block 0 head prune 1 + recover 800', accuracy: 0.8719, flops: 2320064, bytes: 543440, numpyThroughput: 2850.1, torchThroughput: 9895.2 },
+  { name: 'int8 scaled of block 0 head prune 1 + recover 800', accuracy: 0.8719, flops: 2320064, bytes: 94304, numpyThroughput: 2782.2, torchThroughput: 9148.6 },
+  { name: 'head prune 1 + recover 800', accuracy: 0.8714, flops: 2162304, bytes: 510288, numpyThroughput: 2918.5, torchThroughput: 10909.2 },
+  { name: 'int8 of head prune 1 + recover 800', accuracy: 0.8708, flops: 2162304, bytes: 510288, numpyThroughput: 2896.9, torchThroughput: 10557.8 },
+  { name: 'int8 scaled of head prune 1 + recover 800', accuracy: 0.8708, flops: 2162304, bytes: 89440, numpyThroughput: 2843.4, torchThroughput: 10125.3 },
 ]
 
 export const sameBlockRows: LongerRecoveryRow[] = [

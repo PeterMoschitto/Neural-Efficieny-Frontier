@@ -28,6 +28,7 @@ import {
   int8RecoveredCombinationRows,
   int8RecoveredCombinationRuntimeRows,
   int8RecoveredSingleSiteRows,
+  int8RecoveredSingleSiteRuntimeRows,
   lowrankChoiceRows,
   lowrankChoiceRuntimeRows,
   lowrankChoiceRecoveryRows,
@@ -45,6 +46,7 @@ import {
   TRANSFORMER_INT8_RECOVERED_CHOICE,
   TRANSFORMER_INT8_RECOVERED_RUNTIME_CHOICE,
   TRANSFORMER_INT8_SINGLE_SITE_CHOICE,
+  TRANSFORMER_INT8_SINGLE_SITE_RUNTIME_CHOICE,
   TRANSFORMER_LOWRANK_CHOICE,
   TRANSFORMER_LOWRANK_RUNTIME_CHOICE,
   TRANSFORMER_LOWRANK_RECOVERY_CHOICE,
@@ -1361,6 +1363,43 @@ function App() {
                 </tbody>
               </table>
               </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                The INT8 recovered single-site rows were timed again under
+                NumPy and PyTorch. Both runtimes pick{' '}
+                {TRANSFORMER_INT8_SINGLE_SITE_RUNTIME_CHOICE} at 0.8688.
+                NumPy measured 3,754.2/s and PyTorch measured 11,262.3/s.
+                Every quantized row cleared {TRANSFORMER_FLOOR} and stayed
+                slower than that float reference on both kernels.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">NumPy /s</th>
+                    <th className="num">PyTorch /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {int8RecoveredSingleSiteRuntimeRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={
+                        row.name === TRANSFORMER_INT8_SINGLE_SITE_RUNTIME_CHOICE
+                          ? 'chosen'
+                          : undefined
+                      }
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{formatThroughput(row.numpyThroughput)}</td>
+                      <td className="num">{formatThroughput(row.torchThroughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
               <div className="gpu-status" id="transformer-gpu">
                 <p>
                   The transformer GPU protocol times the same published
@@ -1634,10 +1673,12 @@ function App() {
               <p>
                 The recovered one-site rows that already cleared 0.8657, and
                 the two 800-step head recoveries, kept every clear after
-                quantization. Every quantized row stayed slower than the
-                same-run float recovered prune at 3,756.4/s. This NumPy run
-                keeps {TRANSFORMER_INT8_SINGLE_SITE_CHOICE}. The published
-                transformer table is unchanged.
+                quantization. The NumPy-only run keeps{' '}
+                {TRANSFORMER_INT8_SINGLE_SITE_CHOICE} at 0.8688 and
+                3,756.4/s. The dual-kernel re-time keeps that choice on both
+                kernels: NumPy 3,754.2/s and PyTorch 11,262.3/s. Every
+                quantized row stayed slower than the float recovered prune on
+                both kernels. The published transformer table is unchanged.
               </p>
             </article>
             <article className="finding">
