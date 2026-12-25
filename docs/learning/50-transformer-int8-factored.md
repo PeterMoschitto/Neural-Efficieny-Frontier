@@ -20,4 +20,4 @@ The published transformer table is unchanged.
 
 ## What this does not say
 
-This is one NumPy float64 CPU run. Scaled INT8 still multiplies float activations and does not claim an integer GEMM. A later dual-kernel re-time can change the ranking. PyTorch re-time and GPU timing are out of this note.
+This is one NumPy float64 CPU run. Scaled INT8 still multiplies float activations and does not claim an integer GEMM. The dual-kernel re-time is [51-transformer-int8-factored-runtime.md](51-transformer-int8-factored-runtime.md): both kernels keep the clear, and the two runtimes choose different rows of the 0.25 factored net. GPU timing stays out of this note.

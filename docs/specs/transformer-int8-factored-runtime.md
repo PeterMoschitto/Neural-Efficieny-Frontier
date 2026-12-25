@@ -81,4 +81,4 @@ INT8 of a factored row that still misses the floor, INT8 of an unrecovered facto
 
 ## Handoff
 
-Status: pinned, not yet run.
+Status: executed. Measured results are in `docs/report/transformer-int8-factored-runtime.md`. NumPy accuracies matched the published INT8 factored table. Both INT8 paths of every factored net cleared 0.8657. The two runtimes chose different rows. NumPy chose **ffn low-rank 0.25 of ffn prune 30% + recover + recover 800**, accuracy 0.8683, at 3779.6 examples per second. PyTorch chose **int8 of ffn low-rank 0.25 of ffn prune 30% + recover + recover 800**, accuracy 0.8678, at 11664.2. Those two rows are 0.2 examples per second apart on NumPy and 0.6 apart on PyTorch. Both stayed faster than the same-run float reference `ffn prune 30% + recover` on both kernels. The NumPy-only note chose that dequant INT8 row; this re-time does not keep that choice on NumPy. The published transformer table is unchanged. Decisions in this file were not changed after those scores.
