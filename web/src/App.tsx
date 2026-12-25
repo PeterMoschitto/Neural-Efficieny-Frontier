@@ -27,6 +27,7 @@ import {
   int8ChoiceRuntimeRows,
   int8RecoveredCombinationRows,
   int8RecoveredCombinationRuntimeRows,
+  int8FactoredRows,
   int8RecoveredSingleSiteRows,
   int8RecoveredSingleSiteRuntimeRows,
   lowrankChoiceRows,
@@ -46,6 +47,7 @@ import {
   TRANSFORMER_INT8_RECOVERED_CHOICE,
   TRANSFORMER_INT8_RECOVERED_RUNTIME_CHOICE,
   TRANSFORMER_INT8_SINGLE_SITE_CHOICE,
+  TRANSFORMER_INT8_FACTORED_CHOICE,
   TRANSFORMER_INT8_SINGLE_SITE_RUNTIME_CHOICE,
   TRANSFORMER_LOWRANK_CHOICE,
   TRANSFORMER_LOWRANK_RUNTIME_CHOICE,
@@ -741,6 +743,46 @@ function App() {
                 </thead>
                 <tbody>
                   {int8RecoveredSingleSiteRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={row.chosen ? 'chosen' : undefined}
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{row.flops.toLocaleString('en-US')}</td>
+                      <td className="num">{row.bytes.toLocaleString('en-US')}</td>
+                      <td className="num">{row.p50Ms.toFixed(3)}</td>
+                      <td className="num">{formatThroughput(row.throughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                A later run quantized the recovered factored nets that already
+                clear {TRANSFORMER_FLOOR}. Each thin factor was quantized, and
+                the dequant path kept the four FFN maps. Both INT8 paths of
+                every factored net cleared the floor. This NumPy run chooses{' '}
+                {TRANSFORMER_INT8_FACTORED_CHOICE} at 0.8678 and 3,756.6/s,
+                faster than the same-run float recovered prune at 3,745.2/s.
+                Scaled INT8 of that net stored 76,064 bytes and measured
+                3,603.3/s. The published transformer table still chooses{' '}
+                {TRANSFORMER_CHOSEN}.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">FLOPs</th>
+                    <th className="num">Bytes</th>
+                    <th className="num">p50 ms</th>
+                    <th className="num">Throughput /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {int8FactoredRows.map((row) => (
                     <tr
                       key={row.name}
                       className={row.chosen ? 'chosen' : undefined}
@@ -1679,6 +1721,16 @@ function App() {
                 kernels: NumPy 3,754.2/s and PyTorch 11,262.3/s. Every
                 quantized row stayed slower than the float recovered prune on
                 both kernels. The published transformer table is unchanged.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>INT8 of the factored rows clears the floor</h3>
+              <p>
+                Four recovered factored nets already cleared 0.8657.
+                Quantizing each thin factor kept every clear. This NumPy run
+                chooses {TRANSFORMER_INT8_FACTORED_CHOICE} at 0.8678 and
+                3,756.6/s, ahead of the same-run float recovered prune at
+                3,745.2/s. The published transformer table is unchanged.
               </p>
             </article>
             <article className="finding">

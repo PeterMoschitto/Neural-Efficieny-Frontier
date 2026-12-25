@@ -102,6 +102,8 @@ export const TRANSFORMER_INT8_RECOVERED_RUNTIME_CHOICE =
   'int8 of head prune 1 + ffn prune 30% + recover 800'
 export const TRANSFORMER_INT8_SINGLE_SITE_CHOICE = 'ffn prune 30% + recover'
 export const TRANSFORMER_INT8_SINGLE_SITE_RUNTIME_CHOICE = 'ffn prune 30% + recover'
+export const TRANSFORMER_INT8_FACTORED_CHOICE =
+  'int8 of ffn low-rank 0.25 of ffn prune 30% + recover + recover 800'
 export const TRANSFORMER_LOWRANK_CHOICE = 'ffn prune 30% + recover'
 export const TRANSFORMER_LOWRANK_RUNTIME_CHOICE = 'ffn prune 30% + recover'
 export const TRANSFORMER_LOWRANK_RECOVERY_CHOICE = 'ffn prune 30% + recover'
@@ -345,6 +347,23 @@ export const int8RecoveredSingleSiteRows: LongerRecoveryRow[] = [
   { name: 'head prune 1 + recover 800', accuracy: 0.8714, flops: 2162304, bytes: 510288, p50Ms: 21.945, throughput: 2911.1 },
   { name: 'int8 of head prune 1 + recover 800', accuracy: 0.8708, flops: 2162304, bytes: 510288, p50Ms: 21.951, throughput: 2910.8 },
   { name: 'int8 scaled of head prune 1 + recover 800', accuracy: 0.8708, flops: 2162304, bytes: 89440, p50Ms: 22.515, throughput: 2840.4 },
+]
+
+export const int8FactoredRows: LongerRecoveryRow[] = [
+  { name: 'baseline', accuracy: 0.8744, flops: 2477824, bytes: 576592, p50Ms: 22.372, throughput: 2858.8 },
+  { name: 'ffn prune 30% + recover', accuracy: 0.8688, flops: 2147072, bytes: 498160, p50Ms: 17.073, throughput: 3745.2 },
+  { name: 'ffn low-rank 0.5 + recover', accuracy: 0.8667, flops: 2199296, bytes: 512080, p50Ms: 22.456, throughput: 2844.0 },
+  { name: 'int8 of ffn low-rank 0.5 + recover', accuracy: 0.8660, flops: 2199296, bytes: 512080, p50Ms: 22.381, throughput: 2856.4 },
+  { name: 'int8 scaled of ffn low-rank 0.5 + recover', accuracy: 0.8660, flops: 2199296, bytes: 93024, p50Ms: 23.186, throughput: 2758.2 },
+  { name: 'ffn prune 20% + low-rank 0.5 + recover', accuracy: 0.8658, flops: 2090496, bytes: 486080, p50Ms: 19.128, throughput: 3335.2 },
+  { name: 'int8 of ffn prune 20% + low-rank 0.5 + recover', accuracy: 0.8657, flops: 2090496, bytes: 486080, p50Ms: 19.180, throughput: 3322.0 },
+  { name: 'int8 scaled of ffn prune 20% + low-rank 0.5 + recover', accuracy: 0.8657, flops: 2090496, bytes: 89024, p50Ms: 19.783, throughput: 3231.1 },
+  { name: 'ffn low-rank 0.5 of ffn prune 30% + recover + recover 800', accuracy: 0.8743, flops: 2033920, bytes: 472560, p50Ms: 17.507, throughput: 3651.2 },
+  { name: 'int8 of ffn low-rank 0.5 of ffn prune 30% + recover + recover 800', accuracy: 0.8742, flops: 2033920, bytes: 472560, p50Ms: 17.484, throughput: 3653.9 },
+  { name: 'int8 scaled of ffn low-rank 0.5 of ffn prune 30% + recover + recover 800', accuracy: 0.8742, flops: 2033920, bytes: 86944, p50Ms: 18.216, throughput: 3510.5 },
+  { name: 'ffn low-rank 0.25 of ffn prune 30% + recover + recover 800', accuracy: 0.8683, flops: 1698816, bytes: 393200, p50Ms: 17.068, throughput: 3748.4 },
+  { name: 'int8 of ffn low-rank 0.25 of ffn prune 30% + recover + recover 800', accuracy: 0.8678, flops: 1698816, bytes: 393200, p50Ms: 17.019, throughput: 3756.6, chosen: true },
+  { name: 'int8 scaled of ffn low-rank 0.25 of ffn prune 30% + recover + recover 800', accuracy: 0.8678, flops: 1698816, bytes: 76064, p50Ms: 17.752, throughput: 3603.3 },
 ]
 
 export const lowrankChoiceRows: LongerRecoveryRow[] = [
