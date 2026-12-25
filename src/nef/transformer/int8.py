@@ -10,7 +10,7 @@ from nef.convert.int8 import quantize_matrix
 from nef.nn.activations import softmax
 from nef.nn.loss import mean_cross_entropy
 from nef.transformer.attention import merge_heads, split_heads
-from nef.transformer.ffn import dense_ffn
+from nef.transformer.ffn import FFNParameters, assert_no_gelu_between_paired_factors
 from nef.transformer.model import (
     BlockParameters,
     D_HEAD,
@@ -66,6 +66,16 @@ class QuantizedBlock:
     ln2_bias: Array
     ff1: QuantizedLinear
     ff2: QuantizedLinear
+    ffn_maps: tuple[QuantizedLinear, ...] = ()
+    ffn_activations: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        maps = self.ffn_maps or (self.ff1, self.ff2)
+        activations = self.ffn_activations or ("gelu", "identity")
+        if len(maps) != len(activations):
+            raise ValueError("quantized FFN maps and activations must match")
+        object.__setattr__(self, "ffn_maps", tuple(maps))
+        object.__setattr__(self, "ffn_activations", tuple(activations))
 
 
 @dataclass(frozen=True)
@@ -87,14 +97,29 @@ def quantize_linear(weight: Array, bias: Array) -> QuantizedLinear:
 
 
 def quantize_transformer(params: TransformerParameters) -> TransformerInt8:
-    """Quantize every dense 2-D weight. Biases and LayerNorm stay float.
+    """Quantize every 2-D weight. Biases and LayerNorm stay float.
 
-    Expects dense two-map FFNs. Factored low-rank nets are out of this path.
+    Dense FFNs keep two maps. Fully factored FFNs keep four maps, with GELU
+    only after the expand pair. Partially factored FFNs are rejected.
     """
     blocks = []
     for block in params.blocks:
-        if len(block.ffn.weights) != 2:
-            raise ValueError("quantize_transformer expects dense two-map FFNs")
+        n_maps = len(block.ffn.weights)
+        if n_maps not in (2, 4):
+            raise ValueError(
+                "quantize_transformer expects a dense two-map FFN or a four-map factored FFN"
+            )
+        if n_maps == 4:
+            assert_no_gelu_between_paired_factors(block.ffn)
+            if block.ffn.activations != ("identity", "gelu", "identity", "identity"):
+                raise ValueError(
+                    f"factored FFN activations must be identity, gelu, identity, identity, "
+                    f"got {block.ffn.activations}"
+                )
+        maps = tuple(
+            quantize_linear(weight, bias)
+            for weight, bias in zip(block.ffn.weights, block.ffn.biases, strict=True)
+        )
         blocks.append(
             QuantizedBlock(
                 ln1_weight=np.array(block.ln1_weight, copy=True),
@@ -103,8 +128,10 @@ def quantize_transformer(params: TransformerParameters) -> TransformerInt8:
                 out=quantize_linear(block.w_o, block.b_o),
                 ln2_weight=np.array(block.ln2_weight, copy=True),
                 ln2_bias=np.array(block.ln2_bias, copy=True),
-                ff1=quantize_linear(block.ffn.weights[0], block.ffn.biases[0]),
-                ff2=quantize_linear(block.ffn.weights[1], block.ffn.biases[1]),
+                ff1=maps[0] if n_maps == 2 else maps[1],
+                ff2=maps[-1],
+                ffn_maps=maps,
+                ffn_activations=block.ffn.activations,
             )
         )
     return TransformerInt8(
@@ -132,11 +159,10 @@ def dequantize_transformer(network: TransformerInt8) -> TransformerParameters:
                 b_o=np.array(block.out.bias, copy=True),
                 ln2_weight=np.array(block.ln2_weight, copy=True),
                 ln2_bias=np.array(block.ln2_bias, copy=True),
-                ffn=dense_ffn(
-                    block.ff1.dequant_weight(),
-                    np.array(block.ff1.bias, copy=True),
-                    block.ff2.dequant_weight(),
-                    np.array(block.ff2.bias, copy=True),
+                ffn=FFNParameters(
+                    tuple(layer.dequant_weight() for layer in block.ffn_maps),
+                    tuple(np.array(layer.bias, copy=True) for layer in block.ffn_maps),
+                    block.ffn_activations,
                 ),
             )
         )
@@ -169,7 +195,7 @@ def stored_bytes_int8(network: TransformerInt8) -> int:
         total += block.ln1_weight.nbytes + block.ln1_bias.nbytes
         total += block.ln2_weight.nbytes + block.ln2_bias.nbytes
         total += block.qkv.stored_bytes() + block.out.stored_bytes()
-        total += block.ff1.stored_bytes() + block.ff2.stored_bytes()
+        total += sum(layer.stored_bytes() for layer in block.ffn_maps)
     return int(total)
 
 
@@ -191,8 +217,7 @@ def predict_scaled(images: Array, network: TransformerInt8) -> Array:
         current = current + attended
         normed2, _mean2, _inv2 = layer_norm(current, block.ln2_weight, block.ln2_bias)
         flat = normed2.reshape(batch * SEQ_LEN, d_model)
-        hidden = gelu(scaled_linear(flat, block.ff1))
-        projected = scaled_linear(hidden, block.ff2).reshape(batch, SEQ_LEN, d_model)
+        projected = _ffn_scaled(flat, block).reshape(batch, SEQ_LEN, d_model)
         current = current + projected
 
     normalized, _fm, _fi = layer_norm(current, network.final_ln_weight, network.final_ln_bias)
@@ -214,6 +239,18 @@ def loss_and_accuracy_scaled(
         correct += int(np.sum(np.argmax(probabilities, axis=1) == batch_labels))
     count = images.shape[0]
     return total_loss / count, correct / count
+
+
+def _ffn_scaled(flat: Array, block: QuantizedBlock) -> Array:
+    """Run the quantized FFN maps. GELU follows the stored activation list."""
+    current = flat
+    for layer, activation in zip(block.ffn_maps, block.ffn_activations, strict=True):
+        current = scaled_linear(current, layer)
+        if activation == "gelu":
+            current = gelu(current)
+        elif activation != "identity":
+            raise ValueError(f"FFN activation must be gelu or identity, got {activation}")
+    return current
 
 
 def _attention_scaled(

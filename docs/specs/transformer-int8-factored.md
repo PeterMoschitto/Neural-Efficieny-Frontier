@@ -19,7 +19,7 @@ Two INT8 paths for each recovered factored net:
 - `int8 of <recovered name>` — dequant to float, then the ordinary float matmul
 - `int8 scaled of <recovered name>` — `(x @ codes.astype(float64).T) * scale + bias` on each quantized map
 
-Dense two-map INT8 stays the existing path. This run also re-times `int8 of ffn prune 30% + recover` only as part of the float reference? No. The float reference is `ffn prune 30% + recover`. INT8 of that dense choice is already measured and is not re-measured here.
+Dense two-map INT8 stays the existing path. The float reference is `ffn prune 30% + recover`. INT8 of that dense choice is already measured and is not re-measured here.
 
 ## Factored rows in this run
 

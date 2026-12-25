@@ -283,6 +283,8 @@ def build_scaled_forward(
 
     blocks = []
     for block in network.blocks:
+        if len(block.ffn_maps) != 2:
+            raise ValueError("GPU scaled INT8 expects dense two-map FFNs")
         d_model = int(block.out.codes.shape[0])
         n_heads = int(block.out.codes.shape[1]) // D_HEAD
         if n_heads < 1:

@@ -221,8 +221,18 @@ def predict_torch_int8_scaled(network: TransformerInt8) -> Predict:
                     current, _tensor(block.ln2_weight), _tensor(block.ln2_bias)
                 )
                 flat = normed2.reshape(batch * SEQ_LEN, d_model)
-                hidden = _gelu(_scaled_linear(flat, block.ff1))
-                projected = _scaled_linear(hidden, block.ff2).reshape(batch, SEQ_LEN, d_model)
+                hidden = flat
+                for layer, activation in zip(
+                    block.ffn_maps, block.ffn_activations, strict=True
+                ):
+                    hidden = _scaled_linear(hidden, layer)
+                    if activation == "gelu":
+                        hidden = _gelu(hidden)
+                    elif activation != "identity":
+                        raise ValueError(
+                            f"FFN activation must be gelu or identity, got {activation}"
+                        )
+                projected = hidden.reshape(batch, SEQ_LEN, d_model)
                 current = current + projected
             normalized = _layer_norm(
                 current, _tensor(_network.final_ln_weight), _tensor(_network.final_ln_bias)
