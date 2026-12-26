@@ -108,6 +108,8 @@ export const TRANSFORMER_INT8_FACTORED_RUNTIME_NUMPY_CHOICE =
   'ffn low-rank 0.25 of ffn prune 30% + recover + recover 800'
 export const TRANSFORMER_INT8_FACTORED_RUNTIME_TORCH_CHOICE =
   'int8 of ffn low-rank 0.25 of ffn prune 30% + recover + recover 800'
+export const TRANSFORMER_SYNTHESIS_CHOICE =
+  'int8 of head prune 1 + ffn prune 30% + recover 800'
 export const TRANSFORMER_LOWRANK_CHOICE = 'ffn prune 30% + recover'
 export const TRANSFORMER_LOWRANK_RUNTIME_CHOICE = 'ffn prune 30% + recover'
 export const TRANSFORMER_LOWRANK_RECOVERY_CHOICE = 'ffn prune 30% + recover'
@@ -385,6 +387,16 @@ export const int8FactoredRuntimeRows: RuntimeRow[] = [
   { name: 'ffn low-rank 0.25 of ffn prune 30% + recover + recover 800', accuracy: 0.8683, flops: 1698816, bytes: 393200, numpyThroughput: 3779.6, torchThroughput: 11663.6 },
   { name: 'int8 of ffn low-rank 0.25 of ffn prune 30% + recover + recover 800', accuracy: 0.8678, flops: 1698816, bytes: 393200, numpyThroughput: 3779.4, torchThroughput: 11664.2 },
   { name: 'int8 scaled of ffn low-rank 0.25 of ffn prune 30% + recover + recover 800', accuracy: 0.8678, flops: 1698816, bytes: 76064, numpyThroughput: 3654.5, torchThroughput: 10512.7 },
+]
+
+export const choiceSynthesisRows: RuntimeRow[] = [
+  { name: 'baseline', accuracy: 0.8744, flops: 2477824, bytes: 576592, numpyThroughput: 2865.5, torchThroughput: 9715.8 },
+  { name: 'ffn prune 30% + recover', accuracy: 0.8688, flops: 2147072, bytes: 498160, numpyThroughput: 3745.3, torchThroughput: 11118.8 },
+  { name: 'int8 of ffn prune 30% + recover', accuracy: 0.8691, flops: 2147072, bytes: 498160, numpyThroughput: 3344.1, torchThroughput: 11236.4 },
+  { name: 'head prune 1 + ffn prune 30% + recover 800', accuracy: 0.8678, flops: 1831552, bytes: 431856, numpyThroughput: 3834.8, torchThroughput: 12722.2 },
+  { name: 'int8 of head prune 1 + ffn prune 30% + recover 800', accuracy: 0.8685, flops: 1831552, bytes: 431856, numpyThroughput: 3844.0, torchThroughput: 12970.5 },
+  { name: 'ffn low-rank 0.25 of ffn prune 30% + recover + recover 800', accuracy: 0.8683, flops: 1698816, bytes: 393200, numpyThroughput: 3766.2, torchThroughput: 11609.4 },
+  { name: 'int8 of ffn low-rank 0.25 of ffn prune 30% + recover + recover 800', accuracy: 0.8678, flops: 1698816, bytes: 393200, numpyThroughput: 3760.6, torchThroughput: 11532.6 },
 ]
 
 export const lowrankChoiceRows: LongerRecoveryRow[] = [

@@ -29,6 +29,7 @@ import {
   int8RecoveredCombinationRuntimeRows,
   int8FactoredRows,
   int8FactoredRuntimeRows,
+  choiceSynthesisRows,
   int8RecoveredSingleSiteRows,
   int8RecoveredSingleSiteRuntimeRows,
   lowrankChoiceRows,
@@ -51,6 +52,7 @@ import {
   TRANSFORMER_INT8_FACTORED_CHOICE,
   TRANSFORMER_INT8_FACTORED_RUNTIME_NUMPY_CHOICE,
   TRANSFORMER_INT8_FACTORED_RUNTIME_TORCH_CHOICE,
+  TRANSFORMER_SYNTHESIS_CHOICE,
   TRANSFORMER_INT8_SINGLE_SITE_RUNTIME_CHOICE,
   TRANSFORMER_LOWRANK_CHOICE,
   TRANSFORMER_LOWRANK_RUNTIME_CHOICE,
@@ -103,8 +105,9 @@ function App() {
           <p className="brand">Neural Efficiency Frontier</p>
           <h1>How far can a network shrink before useful behavior breaks?</h1>
           <p>
-            A from-scratch Fashion-MNIST lab that converts one frozen network,
-            times every copy, and keeps quality above 99% of the baseline.
+            A from-scratch Fashion-MNIST lab that converts frozen copies of an
+            MLP and a tiny patch transformer, times every copy, and keeps
+            quality above 99% of that model's own baseline.
           </p>
           <div className="cta-row">
             <a className="cta" href="#results">
@@ -119,12 +122,13 @@ function App() {
 
       <main className="shell">
         <section id="results">
-          <p className="section-kicker">Version 1 choice</p>
+          <p className="section-kicker">Measured choices</p>
           <h2 className="section-title">Fastest network still above the floor</h2>
           <p className="section-copy">
             Baseline test accuracy is {BASELINE_ACCURACY}. The floor stays at{' '}
-            {FLOOR}: 99% of that baseline. Throughput is examples per second on
-            one CPU thread in NumPy.
+            {FLOOR}: 99% of that baseline. The MLP throughput is examples per
+            second on one CPU thread in NumPy. The transformer choice is timed
+            on NumPy and PyTorch in one process.
           </p>
           <div className="choice">
             <strong>{CHOSEN}</strong>
@@ -140,6 +144,32 @@ function App() {
               <div className="metric">
                 <span>Throughput</span>
                 <b>{formatThroughput(chosen?.throughput ?? 0)} /s</b>
+              </div>
+            </div>
+          </div>
+          <p className="section-kicker" style={{ marginTop: '1.5rem' }}>
+            Transformer choice
+          </p>
+          <p className="section-copy">
+            Baseline test accuracy is {TRANSFORMER_BASELINE}. The floor stays
+            at {TRANSFORMER_FLOOR}. Both runtimes choose the same row. The
+            published 400-step transformer table still chooses{' '}
+            {TRANSFORMER_CHOSEN}.
+          </p>
+          <div className="choice">
+            <strong>{TRANSFORMER_SYNTHESIS_CHOICE}</strong>
+            <div className="metrics">
+              <div className="metric">
+                <span>Test accuracy</span>
+                <b>0.8685</b>
+              </div>
+              <div className="metric">
+                <span>NumPy throughput</span>
+                <b>3,844.0 /s</b>
+              </div>
+              <div className="metric">
+                <span>PyTorch throughput</span>
+                <b>12,970.5 /s</b>
               </div>
             </div>
           </div>
@@ -844,6 +874,47 @@ function App() {
               </table>
               </div>
               <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                A separate run timed the published transformer choice and the
+                later rows that already beat it on both kernels. Both
+                runtimes choose {TRANSFORMER_SYNTHESIS_CHOICE}, accuracy
+                0.8685, at 3,844.0/s on NumPy and 12,970.5/s on PyTorch. The
+                published transformer table still chooses{' '}
+                {TRANSFORMER_CHOSEN}.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Conversion</th>
+                    <th className="num">Test accuracy</th>
+                    <th className="num">FLOPs / image</th>
+                    <th className="num">Stored bytes</th>
+                    <th className="num">NumPy ex/s</th>
+                    <th className="num">PyTorch ex/s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {choiceSynthesisRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={
+                        row.name === TRANSFORMER_SYNTHESIS_CHOICE
+                          ? 'chosen'
+                          : undefined
+                      }
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{row.flops.toLocaleString('en-US')}</td>
+                      <td className="num">{row.bytes.toLocaleString('en-US')}</td>
+                      <td className="num">{formatThroughput(row.numpyThroughput)}</td>
+                      <td className="num">{formatThroughput(row.torchThroughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
                 A separate run applied explicit FFN factors to the floor
                 choice. Low-rank 0.5 scored 0.8614 and low-rank 0.25 scored
                 0.8137, so both miss {TRANSFORMER_FLOOR}. Both were faster
@@ -1529,6 +1600,47 @@ function App() {
                 </tbody>
               </table>
               </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                A separate run timed the published transformer choice and the
+                later rows that already beat it on both kernels. Both
+                runtimes choose {TRANSFORMER_SYNTHESIS_CHOICE}, accuracy
+                0.8685, at 3,844.0/s on NumPy and 12,970.5/s on PyTorch. The
+                published transformer table still chooses{' '}
+                {TRANSFORMER_CHOSEN}.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Conversion</th>
+                    <th className="num">Test accuracy</th>
+                    <th className="num">FLOPs / image</th>
+                    <th className="num">Stored bytes</th>
+                    <th className="num">NumPy ex/s</th>
+                    <th className="num">PyTorch ex/s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {choiceSynthesisRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={
+                        row.name === TRANSFORMER_SYNTHESIS_CHOICE
+                          ? 'chosen'
+                          : undefined
+                      }
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{row.flops.toLocaleString('en-US')}</td>
+                      <td className="num">{row.bytes.toLocaleString('en-US')}</td>
+                      <td className="num">{formatThroughput(row.numpyThroughput)}</td>
+                      <td className="num">{formatThroughput(row.torchThroughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
               <div className="gpu-status" id="transformer-gpu">
                 <p>
                   The transformer GPU protocol times the same published
@@ -1808,6 +1920,17 @@ function App() {
                 kernels: NumPy 3,754.2/s and PyTorch 11,262.3/s. Every
                 quantized row stayed slower than the float recovered prune on
                 both kernels. The published transformer table is unchanged.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>The transformer choice is the combined INT8 row</h3>
+              <p>
+                One run timed the published transformer choice and the later
+                rows that already beat it on both kernels. Both runtimes
+                choose {TRANSFORMER_SYNTHESIS_CHOICE}, accuracy 0.8685, at
+                3,844.0/s on NumPy and 12,970.5/s on PyTorch. The floor is
+                0.8657. The published transformer table keeps its 400-step
+                choice, {TRANSFORMER_CHOSEN}.
               </p>
             </article>
             <article className="finding">
