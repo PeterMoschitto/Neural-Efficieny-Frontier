@@ -336,6 +336,15 @@ python -m nef.transformer.int8_factored --quality-floor 0.99 --publish docs/repo
 
 This rebuilds the recovered factored nets whose published accuracy already clears the floor, then times dequant and scaled INT8 of each factored net. Each thin factor is quantized, and the dequant path keeps the four FFN maps. The float rows are gated to their published accuracies. The measured note is [docs/report/transformer-int8-factored.md](docs/report/transformer-int8-factored.md). Spec: [docs/specs/transformer-int8-factored.md](docs/specs/transformer-int8-factored.md). The published transformer table is unchanged.
 
+## Time INT8 of the factored transformer rows under PyTorch
+
+```bash
+pip install -e ".[parity]"
+python -m nef.transformer.int8_factored_runtime --quality-floor 0.99 --publish docs/report
+```
+
+This rebuilds the 14 INT8 factored rows and times each one under NumPy, then PyTorch, on CPU, float64, one thread. Accuracy must match within 1e-12, and the NumPy accuracies must match the INT8 factored note. The measured note is [docs/report/transformer-int8-factored-runtime.md](docs/report/transformer-int8-factored-runtime.md). Spec: [docs/specs/transformer-int8-factored-runtime.md](docs/specs/transformer-int8-factored-runtime.md).
+
 ## Time the transformer grid on a CUDA device
 
 ```bash

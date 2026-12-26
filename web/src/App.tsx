@@ -28,6 +28,7 @@ import {
   int8RecoveredCombinationRows,
   int8RecoveredCombinationRuntimeRows,
   int8FactoredRows,
+  int8FactoredRuntimeRows,
   int8RecoveredSingleSiteRows,
   int8RecoveredSingleSiteRuntimeRows,
   lowrankChoiceRows,
@@ -48,6 +49,8 @@ import {
   TRANSFORMER_INT8_RECOVERED_RUNTIME_CHOICE,
   TRANSFORMER_INT8_SINGLE_SITE_CHOICE,
   TRANSFORMER_INT8_FACTORED_CHOICE,
+  TRANSFORMER_INT8_FACTORED_RUNTIME_NUMPY_CHOICE,
+  TRANSFORMER_INT8_FACTORED_RUNTIME_TORCH_CHOICE,
   TRANSFORMER_INT8_SINGLE_SITE_RUNTIME_CHOICE,
   TRANSFORMER_LOWRANK_CHOICE,
   TRANSFORMER_LOWRANK_RUNTIME_CHOICE,
@@ -799,6 +802,48 @@ function App() {
               </table>
               </div>
               <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                The INT8 factored rows were timed again under NumPy and
+                PyTorch. Both INT8 paths of every factored net cleared{' '}
+                {TRANSFORMER_FLOOR}. The two runtimes choose different rows.
+                NumPy picks {TRANSFORMER_INT8_FACTORED_RUNTIME_NUMPY_CHOICE} at
+                0.8683 and 3,779.6/s. PyTorch picks{' '}
+                {TRANSFORMER_INT8_FACTORED_RUNTIME_TORCH_CHOICE} at 0.8678 and
+                11,664.2/s. Those two rows are 0.2/s apart on NumPy and 0.6/s
+                apart on PyTorch. Both stay faster than the same-run float
+                recovered prune on both kernels. The published transformer
+                table still chooses {TRANSFORMER_CHOSEN}.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">NumPy /s</th>
+                    <th className="num">PyTorch /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {int8FactoredRuntimeRows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={
+                        row.name === TRANSFORMER_INT8_FACTORED_RUNTIME_NUMPY_CHOICE ||
+                        row.name === TRANSFORMER_INT8_FACTORED_RUNTIME_TORCH_CHOICE
+                          ? 'chosen'
+                          : undefined
+                      }
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{formatThroughput(row.numpyThroughput)}</td>
+                      <td className="num">{formatThroughput(row.torchThroughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
                 A separate run applied explicit FFN factors to the floor
                 choice. Low-rank 0.5 scored 0.8614 and low-rank 0.25 scored
                 0.8137, so both miss {TRANSFORMER_FLOOR}. Both were faster
@@ -1442,6 +1487,48 @@ function App() {
                 </tbody>
               </table>
               </div>
+              <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+                The INT8 factored rows were timed again under NumPy and
+                PyTorch. Both INT8 paths of every factored net cleared{' '}
+                {TRANSFORMER_FLOOR}. The two runtimes choose different rows.
+                NumPy picks {TRANSFORMER_INT8_FACTORED_RUNTIME_NUMPY_CHOICE} at
+                0.8683 and 3,779.6/s. PyTorch picks{' '}
+                {TRANSFORMER_INT8_FACTORED_RUNTIME_TORCH_CHOICE} at 0.8678 and
+                11,664.2/s. Those two rows are 0.2/s apart on NumPy and 0.6/s
+                apart on PyTorch. Both stay faster than the same-run float
+                recovered prune on both kernels. The published transformer
+                table still chooses {TRANSFORMER_CHOSEN}.
+              </p>
+              <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th className="num">Accuracy</th>
+                    <th className="num">NumPy /s</th>
+                    <th className="num">PyTorch /s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {int8FactoredRuntimeRows.map((row) => (
+                    <tr
+                      key={`runtime-${row.name}`}
+                      className={
+                        row.name === TRANSFORMER_INT8_FACTORED_RUNTIME_NUMPY_CHOICE ||
+                        row.name === TRANSFORMER_INT8_FACTORED_RUNTIME_TORCH_CHOICE
+                          ? 'chosen'
+                          : undefined
+                      }
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{row.accuracy.toFixed(4)}</td>
+                      <td className="num">{formatThroughput(row.numpyThroughput)}</td>
+                      <td className="num">{formatThroughput(row.torchThroughput)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
               <div className="gpu-status" id="transformer-gpu">
                 <p>
                   The transformer GPU protocol times the same published
@@ -1730,7 +1817,14 @@ function App() {
                 Quantizing each thin factor kept every clear. This NumPy run
                 chooses {TRANSFORMER_INT8_FACTORED_CHOICE} at 0.8678 and
                 3,756.6/s, ahead of the same-run float recovered prune at
-                3,745.2/s. The published transformer table is unchanged.
+                3,745.2/s. The dual-kernel re-time keeps the clear. NumPy
+                picks {TRANSFORMER_INT8_FACTORED_RUNTIME_NUMPY_CHOICE} at
+                0.8683 and 3,779.6/s. PyTorch picks{' '}
+                {TRANSFORMER_INT8_FACTORED_RUNTIME_TORCH_CHOICE} at 0.8678 and
+                11,664.2/s. Those two rows are 0.2/s apart on NumPy and 0.6/s
+                apart on PyTorch. Both stay faster than the same-run float
+                recovered prune on both kernels. The published transformer
+                table is unchanged.
               </p>
             </article>
             <article className="finding">

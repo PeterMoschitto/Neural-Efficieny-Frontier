@@ -73,3 +73,5 @@ A fresh run also writes `experiments/runs/frontier/`, which is gitignored. The c
 [Transformer INT8 of recovered single-site rows PyTorch runtime](transformer-int8-recovered-single-site-runtime.md) times those 29 rows under NumPy and PyTorch in one process. Its specification is [docs/specs/transformer-int8-recovered-single-site-runtime.md](../specs/transformer-int8-recovered-single-site-runtime.md).
 
 [Transformer INT8 of factored rows](transformer-int8-factored.md) quantizes the recovered factored nets that already clear the floor. It does not replace the published transformer table or the earlier INT8 notes. Its specification is [docs/specs/transformer-int8-factored.md](../specs/transformer-int8-factored.md).
+
+[Transformer INT8 of factored rows PyTorch runtime](transformer-int8-factored-runtime.md) times those 14 rows under NumPy and PyTorch in one process. Its specification is [docs/specs/transformer-int8-factored-runtime.md](../specs/transformer-int8-factored-runtime.md).
