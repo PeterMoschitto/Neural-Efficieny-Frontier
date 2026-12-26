@@ -2,7 +2,9 @@
 
 This lab trains a small neural network from scratch, converts frozen copies of it, and measures which conversions keep the network's behavior while changing what inference costs.
 
-The question for version 1 is narrow. Given one multilayer perceptron trained on Fashion-MNIST, which of a fixed set of conversions still reaches 99% of that network's test accuracy, and which of those is fastest in NumPy on CPU? On the measured run, that choice is pruning 30% of each hidden layer and then taking 400 Adam steps.
+The question for version 1 is narrow. Given one multilayer perceptron trained on Fashion-MNIST, which of a fixed set of conversions still reaches 99% of that network's test accuracy, and which of those is fastest in NumPy on CPU? On the measured run, that choice is pruning 30% of each hidden layer and then taking 400 Adam steps: test accuracy 0.8819, throughput 342569.4 examples per second.
+
+The same protocol on a tiny patch transformer has a separate choice. The synthesis run times the published 400-step choice and the later rows that already beat it on both NumPy and PyTorch. Both runtimes choose `int8 of head prune 1 + ffn prune 30% + recover 800`, test accuracy 0.8685, at 3844.0 examples per second on NumPy and 12970.5 on PyTorch. The floor is 0.8657. The published transformer table keeps its 400-step choice, `ffn prune 30% + recover`. The plan is [docs/plan.md](docs/plan.md). The measured note is [docs/report/transformer-choice-synthesis.md](docs/report/transformer-choice-synthesis.md).
 
 Three results stay labeled separately:
 
@@ -344,6 +346,15 @@ python -m nef.transformer.int8_factored_runtime --quality-floor 0.99 --publish d
 ```
 
 This rebuilds the 14 INT8 factored rows and times each one under NumPy, then PyTorch, on CPU, float64, one thread. Accuracy must match within 1e-12, and the NumPy accuracies must match the INT8 factored note. The measured note is [docs/report/transformer-int8-factored-runtime.md](docs/report/transformer-int8-factored-runtime.md). Spec: [docs/specs/transformer-int8-factored-runtime.md](docs/specs/transformer-int8-factored-runtime.md).
+
+## Time the transformer choice candidates
+
+```bash
+pip install -e ".[parity]"
+python -m nef.transformer.choice_synthesis --quality-floor 0.99 --publish docs/report
+```
+
+This rebuilds the published transformer choice and the later rows that already cleared the floor and already beat that choice on both kernels. Each row is timed under NumPy, then PyTorch. Accuracy must match within 1e-12, and the NumPy accuracies must match the published notes. The measured note is [docs/report/transformer-choice-synthesis.md](docs/report/transformer-choice-synthesis.md). Spec: [docs/specs/transformer-choice-synthesis.md](docs/specs/transformer-choice-synthesis.md). The published transformer table is unchanged.
 
 ## Time the transformer grid on a CUDA device
 

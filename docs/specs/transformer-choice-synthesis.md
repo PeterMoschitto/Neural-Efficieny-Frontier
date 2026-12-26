@@ -73,4 +73,4 @@ A new recovery budget, INT8 of a row that has not already beaten the float choic
 
 ## Handoff
 
-Status: pinned, not yet run.
+Status: executed. Measured results are in `docs/report/transformer-choice-synthesis.md`. NumPy accuracies matched the published table. Both runtimes chose **int8 of head prune 1 + ffn prune 30% + recover 800**, accuracy 0.8685. NumPy measured 3844.0 examples per second. PyTorch measured 12970.5. The same-run float reference `ffn prune 30% + recover` measured 3745.3 on NumPy and 11118.8 on PyTorch. The float 800-step combined row, the 800-step 0.25 factored row, and dequant INT8 of that factored row also cleared the floor and stayed faster than the float reference on both kernels. Dequant INT8 of the float reference cleared the floor; the kernels disagreed on whether it was faster than that reference. The published transformer table is unchanged. Decisions in this file were not changed after those scores.

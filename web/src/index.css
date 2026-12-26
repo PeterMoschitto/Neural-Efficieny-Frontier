@@ -203,6 +203,10 @@ section:nth-of-type(3) {
   border-bottom: 1px solid var(--line);
 }
 
+.choice + .section-kicker {
+  margin-top: 1.8rem;
+}
+
 .choice strong {
   font-family: var(--display);
   font-size: clamp(1.5rem, 3vw, 2rem);
