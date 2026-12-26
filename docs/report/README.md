@@ -77,3 +77,5 @@ A fresh run also writes `experiments/runs/frontier/`, which is gitignored. The c
 [Transformer INT8 of factored rows PyTorch runtime](transformer-int8-factored-runtime.md) times those 14 rows under NumPy and PyTorch in one process. Its specification is [docs/specs/transformer-int8-factored-runtime.md](../specs/transformer-int8-factored-runtime.md).
 
 [Transformer choice synthesis](transformer-choice-synthesis.md) times the published transformer choice and the later rows that already beat it on both kernels, in one process. Both runtimes choose `int8 of head prune 1 + ffn prune 30% + recover 800`. Its specification is [docs/specs/transformer-choice-synthesis.md](../specs/transformer-choice-synthesis.md). The published transformer table is unchanged.
+
+[Transformer choice synthesis on a CUDA device](transformer-choice-synthesis-gpu.md) times those seven rows on a CUDA device when one is present. On a host without CUDA it is a status note, not a timing table. Its specification is [docs/specs/transformer-choice-synthesis-gpu.md](../specs/transformer-choice-synthesis-gpu.md).

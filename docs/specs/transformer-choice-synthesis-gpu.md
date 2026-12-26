@@ -93,4 +93,6 @@ A new conversion grid, a longer recovery, scaled INT8, changing the floor, Apple
 
 ## Handoff
 
-Status: pinned, not yet run.
+Status: implemented. The first publish on this host recorded `cuda_available=False` and wrote the status note instead of a timing table. Decisions in this file were not changed after that probe. A measured table appears when the same command runs on a machine with a CUDA device.
+
+The command is `python -m nef.transformer.choice_synthesis_gpu --quality-floor 0.99 --publish docs/report`. The note is [docs/report/transformer-choice-synthesis-gpu.md](../report/transformer-choice-synthesis-gpu.md).

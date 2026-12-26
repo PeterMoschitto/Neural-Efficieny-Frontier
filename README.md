@@ -356,6 +356,16 @@ python -m nef.transformer.choice_synthesis --quality-floor 0.99 --publish docs/r
 
 This rebuilds the published transformer choice and the later rows that already cleared the floor and already beat that choice on both kernels. Each row is timed under NumPy, then PyTorch. Accuracy must match within 1e-12, and the NumPy accuracies must match the published notes. The measured note is [docs/report/transformer-choice-synthesis.md](docs/report/transformer-choice-synthesis.md). Spec: [docs/specs/transformer-choice-synthesis.md](docs/specs/transformer-choice-synthesis.md). The published transformer table is unchanged.
 
+## Time the transformer choice candidates on a CUDA device
+
+```bash
+pip install -e ".[parity,gpu]"
+python -m nef.transformer.choice_synthesis_gpu --probe
+python -m nef.transformer.choice_synthesis_gpu --quality-floor 0.99 --publish docs/report
+```
+
+This times the seven synthesis rows on CUDA device 0, including the named transformer choice `int8 of head prune 1 + ffn prune 30% + recover 800`. A measured run uses float32 forwards, CUDA events, peak allocated VRAM, and NVML utilization and energy when those samples exist. If `torch.cuda.is_available()` is false, the command writes a status note and exits 2 rather than inventing timings. The note is [docs/report/transformer-choice-synthesis-gpu.md](docs/report/transformer-choice-synthesis-gpu.md). Spec: [docs/specs/transformer-choice-synthesis-gpu.md](docs/specs/transformer-choice-synthesis-gpu.md). The published CPU tables are unchanged.
+
 ## Time the transformer grid on a CUDA device
 
 ```bash

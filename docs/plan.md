@@ -12,6 +12,6 @@ Further near-miss recoveries, and INT8 of rows that have not already beaten the 
 
 1. Done. The synthesis run is [report/transformer-choice-synthesis.md](report/transformer-choice-synthesis.md). Both runtimes choose `int8 of head prune 1 + ffn prune 30% + recover 800`, accuracy 0.8685, at 3844.0/s on NumPy and 12970.5/s on PyTorch. The published transformer table keeps its 400-step choice.
 2. Done. The README and the dashboard lead with the MLP choice and this transformer choice.
-3. Measure the published grids on a CUDA device when one is available. This host has no CUDA device, so GPU timing stays unmeasured.
+3. The synthesis GPU protocol is [specs/transformer-choice-synthesis-gpu.md](specs/transformer-choice-synthesis-gpu.md). It times the seven synthesis rows, including the named transformer choice. This host published a no-CUDA status note rather than inventing device timings. The MLP version-1 grid stays on `python -m nef.gpu`. A measured GPU table still waits on a CUDA device.
 
 The earlier reports remain the record of each separate run.
