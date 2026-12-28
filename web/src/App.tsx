@@ -64,6 +64,7 @@ import {
   frontierRows,
   gpuProbe,
   transformerGpuProbe,
+  synthesisGpuProbe,
   layerPairs,
   longerRecoveryRows,
   longerRecoveryRuntimeRows,
@@ -1693,6 +1694,62 @@ function App() {
                   </p>
                 )}
               </div>
+              <div className="gpu-status" id="synthesis-gpu">
+                <p>
+                  The synthesis GPU protocol times the seven synthesis rows,
+                  including {TRANSFORMER_SYNTHESIS_CHOICE}, with CUDA events,
+                  peak allocated VRAM, and NVML utilization and energy when
+                  those samples exist. This published probe is from the cloud
+                  host that built the app.
+                </p>
+                <dl className="probe-grid">
+                  <div>
+                    <dt>CUDA</dt>
+                    <dd>{synthesisGpuProbe.cudaAvailable ? 'yes' : 'no'}</dd>
+                  </div>
+                  <div>
+                    <dt>Device</dt>
+                    <dd>{synthesisGpuProbe.deviceName ?? 'none'}</dd>
+                  </div>
+                  <div>
+                    <dt>Torch / CUDA build</dt>
+                    <dd>
+                      {synthesisGpuProbe.torchVersion}
+                      {synthesisGpuProbe.cudaBuild
+                        ? ` / ${synthesisGpuProbe.cudaBuild}`
+                        : ''}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>NVML</dt>
+                    <dd>
+                      {synthesisGpuProbe.nvmlAvailable ? 'yes' : 'no'}
+                      {synthesisGpuProbe.nvmlDetail
+                        ? ` — ${synthesisGpuProbe.nvmlDetail}`
+                        : ''}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Measured table</dt>
+                    <dd>
+                      {synthesisGpuProbe.measured
+                        ? 'yes'
+                        : 'no — status note only'}
+                    </dd>
+                  </div>
+                </dl>
+                {!synthesisGpuProbe.measured && (
+                  <p className="probe-hint">
+                    Re-run{' '}
+                    <code>
+                      python -m nef.transformer.choice_synthesis_gpu --publish
+                      docs/report
+                    </code>{' '}
+                    on a machine with a CUDA device to replace this status note
+                    with a timing table.
+                  </p>
+                )}
+              </div>
             </>
           )}
 
@@ -1740,7 +1797,9 @@ function App() {
                 <p className="footnote">
                   Re-run <code>python -m nef.gpu --publish docs/report</code> on
                   a machine where <code>torch.cuda.is_available()</code> is true
-                  to fill this tab with p50, throughput, VRAM, and energy.
+                  to fill this tab with p50, throughput, VRAM, and energy. The
+                  transformer synthesis rows use{' '}
+                  <code>python -m nef.transformer.choice_synthesis_gpu</code>.
                 </p>
               )}
             </div>
@@ -1880,9 +1939,11 @@ function App() {
             <article className="finding">
               <h3>Transformer GPU timings wait on a real device</h3>
               <p>
-                The transformer GPU protocol is implemented. This host has a
-                CUDA wheel and no CUDA device, so the published note records the
-                probe instead of inventing latency, VRAM, or energy.
+                The transformer GPU protocol is implemented, and the synthesis
+                GPU protocol times the seven rows that include{' '}
+                {TRANSFORMER_SYNTHESIS_CHOICE}. This host has a CUDA wheel and
+                no CUDA device, so both published notes record the probe
+                instead of inventing latency, VRAM, or energy.
               </p>
             </article>
             <article className="finding">
