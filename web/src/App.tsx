@@ -97,91 +97,87 @@ function ChoiceRepeat() {
         rounds in a balanced order. The combined head-and-FFN prune stays
         ahead of every other candidate on both runtimes. Its float and INT8
         versions differ by less than 0.1%, so this run does not confirm a
-        single choice.
+        single choice. Differences compare the leader with each row in the
+        same round, with a 95% bootstrap interval. The PyTorch interval for
+        that pair just excludes zero, but a 0.07% gap is too small to matter
+        in practice.
       </p>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Conversion</th>
-              <th className="num">Test accuracy</th>
-              <th className="num">NumPy median ex/s</th>
-              <th className="num">NumPy range</th>
-              <th className="num">NumPy rounds fastest</th>
-              <th className="num">PyTorch median ex/s</th>
-              <th className="num">PyTorch range</th>
-              <th className="num">PyTorch rounds fastest</th>
-            </tr>
-          </thead>
-          <tbody>
-            {choiceRepeatRows.map((row) => (
-              <tr
-                key={row.name}
-                className={
-                  row.numpyWins > 0 || row.torchWins > 0 ? 'chosen' : undefined
-                }
-              >
-                <td>{row.name}</td>
-                <td className="num">{row.accuracy.toFixed(4)}</td>
-                <td className="num">{formatThroughput(row.numpyMedian)}</td>
-                <td className="num">
-                  {formatThroughput(row.numpyLow)} to {formatThroughput(row.numpyHigh)}
-                </td>
-                <td className="num">
-                  {row.numpyWins} of {CHOICE_REPEAT_ROUNDS}
-                </td>
-                <td className="num">{formatThroughput(row.torchMedian)}</td>
-                <td className="num">
-                  {formatThroughput(row.torchLow)} to {formatThroughput(row.torchHigh)}
-                </td>
-                <td className="num">
-                  {row.torchWins} of {CHOICE_REPEAT_ROUNDS}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {choiceRepeatComparisons.map((group) => (
-        <div key={group.runtime}>
-          <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
-            {group.runtime} leader by median: {group.leader}. Differences
-            compare the leader with each row in the same round. The interval
-            is a 95% bootstrap interval.
-          </p>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>{group.runtime} leader against</th>
-                  <th className="num">Median difference</th>
-                  <th className="num">95% interval</th>
-                  <th className="num">Rounds leader faster</th>
-                  <th>Verdict</th>
-                </tr>
-              </thead>
-              <tbody>
-                {group.rows.map((row) => (
-                  <tr
-                    key={row.name}
-                    className={row.distinguished ? undefined : 'chosen'}
-                  >
-                    <td>{row.name}</td>
-                    <td className="num">{formatPercent(row.difference)}</td>
-                    <td className="num">
-                      {formatPercent(row.low)} to {formatPercent(row.high)}
-                    </td>
-                    <td className="num">
-                      {row.wins} of {CHOICE_REPEAT_ROUNDS}
-                    </td>
-                    <td>{row.distinguished ? 'Leader faster' : 'Not distinguished'}</td>
+      {choiceRepeatComparisons.map((group) => {
+        const numpy = group.runtime === 'NumPy'
+        return (
+          <div key={group.runtime}>
+            <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+              {group.runtime} leader by median: {group.leader}.
+            </p>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{group.runtime} conversion</th>
+                    <th className="num">Median ex/s</th>
+                    <th className="num">Range</th>
+                    <th className="num">Rounds fastest</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {choiceRepeatRows.map((row) => {
+                    const median = numpy ? row.numpyMedian : row.torchMedian
+                    const low = numpy ? row.numpyLow : row.torchLow
+                    const high = numpy ? row.numpyHigh : row.torchHigh
+                    const wins = numpy ? row.numpyWins : row.torchWins
+                    return (
+                      <tr
+                        key={row.name}
+                        className={row.name === group.leader ? 'chosen' : undefined}
+                      >
+                        <td>{row.name}</td>
+                        <td className="num">{formatThroughput(median)}</td>
+                        <td className="num">
+                          {formatThroughput(low)} to {formatThroughput(high)}
+                        </td>
+                        <td className="num">
+                          {wins} of {CHOICE_REPEAT_ROUNDS}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <div className="table-wrap" style={{ marginTop: '1rem' }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>{group.runtime} leader against</th>
+                    <th className="num">Median difference</th>
+                    <th className="num">95% interval</th>
+                    <th className="num">Rounds leader faster</th>
+                    <th>Verdict</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {group.rows.map((row) => (
+                    <tr
+                      key={row.name}
+                      className={row.distinguished ? undefined : 'chosen'}
+                    >
+                      <td>{row.name}</td>
+                      <td className="num">{formatPercent(row.difference)}</td>
+                      <td className="num">
+                        {formatPercent(row.low)} to {formatPercent(row.high)}
+                      </td>
+                      <td className="num">
+                        {row.wins} of {CHOICE_REPEAT_ROUNDS}
+                      </td>
+                      <td>{row.distinguished ? 'Leader faster' : 'Not distinguished'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
-      ))}
+        )
+      })}
     </div>
   )
 }

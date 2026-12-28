@@ -415,7 +415,6 @@ export const CHOICE_REPEAT_ROUNDS = 14
 
 export type RepeatRow = {
   name: string
-  accuracy: number
   numpyMedian: number
   numpyLow: number
   numpyHigh: number
@@ -436,13 +435,13 @@ export type RepeatComparison = {
 }
 
 export const choiceRepeatRows: RepeatRow[] = [
-  { name: 'baseline', accuracy: 0.8744, numpyMedian: 2880.4, numpyLow: 2869.8, numpyHigh: 2909.1, numpyWins: 0, torchMedian: 9398.7, torchLow: 9184.7, torchHigh: 9751.0, torchWins: 0 },
-  { name: 'ffn prune 30% + recover', accuracy: 0.8688, numpyMedian: 3761.7, numpyLow: 3628.3, numpyHigh: 3798.2, numpyWins: 0, torchMedian: 10777.6, torchLow: 8710.6, torchHigh: 11163.5, torchWins: 0 },
-  { name: 'int8 of ffn prune 30% + recover', accuracy: 0.8691, numpyMedian: 3758.9, numpyLow: 3739.4, numpyHigh: 3794.0, numpyWins: 0, torchMedian: 10761.3, torchLow: 10712.5, torchHigh: 11148.0, torchWins: 0 },
-  { name: 'head prune 1 + ffn prune 30% + recover 800', accuracy: 0.8678, numpyMedian: 3842.3, numpyLow: 3834.8, numpyHigh: 3866.6, numpyWins: 4, torchMedian: 12601.8, torchLow: 12344.3, torchHigh: 12923.5, torchWins: 11 },
-  { name: 'int8 of head prune 1 + ffn prune 30% + recover 800', accuracy: 0.8685, numpyMedian: 3850.5, numpyLow: 3834.8, numpyHigh: 3871.6, numpyWins: 10, torchMedian: 12457.6, torchLow: 12354.0, torchHigh: 12824.3, torchWins: 3 },
-  { name: 'ffn low-rank 0.25 of ffn prune 30% + recover + recover 800', accuracy: 0.8683, numpyMedian: 3769.9, numpyLow: 3698.2, numpyHigh: 3806.6, numpyWins: 0, torchMedian: 11056.8, torchLow: 11004.6, torchHigh: 11504.7, torchWins: 0 },
-  { name: 'int8 of ffn low-rank 0.25 of ffn prune 30% + recover + recover 800', accuracy: 0.8678, numpyMedian: 3766.6, numpyLow: 3746.0, numpyHigh: 3804.2, numpyWins: 0, torchMedian: 11090.5, torchLow: 11029.0, torchHigh: 11501.5, torchWins: 0 },
+  { name: 'baseline', numpyMedian: 2880.4, numpyLow: 2869.8, numpyHigh: 2909.1, numpyWins: 0, torchMedian: 9398.7, torchLow: 9184.7, torchHigh: 9751.0, torchWins: 0 },
+  { name: 'ffn prune 30% + recover', numpyMedian: 3761.7, numpyLow: 3628.3, numpyHigh: 3798.2, numpyWins: 0, torchMedian: 10777.6, torchLow: 8710.6, torchHigh: 11163.5, torchWins: 0 },
+  { name: 'int8 of ffn prune 30% + recover', numpyMedian: 3758.9, numpyLow: 3739.4, numpyHigh: 3794.0, numpyWins: 0, torchMedian: 10761.3, torchLow: 10712.5, torchHigh: 11148.0, torchWins: 0 },
+  { name: 'head prune 1 + ffn prune 30% + recover 800', numpyMedian: 3842.3, numpyLow: 3834.8, numpyHigh: 3866.6, numpyWins: 4, torchMedian: 12601.8, torchLow: 12344.3, torchHigh: 12923.5, torchWins: 11 },
+  { name: 'int8 of head prune 1 + ffn prune 30% + recover 800', numpyMedian: 3850.5, numpyLow: 3834.8, numpyHigh: 3871.6, numpyWins: 10, torchMedian: 12457.6, torchLow: 12354.0, torchHigh: 12824.3, torchWins: 3 },
+  { name: 'ffn low-rank 0.25 of ffn prune 30% + recover + recover 800', numpyMedian: 3769.9, numpyLow: 3698.2, numpyHigh: 3806.6, numpyWins: 0, torchMedian: 11056.8, torchLow: 11004.6, torchHigh: 11504.7, torchWins: 0 },
+  { name: 'int8 of ffn low-rank 0.25 of ffn prune 30% + recover + recover 800', numpyMedian: 3766.6, numpyLow: 3746.0, numpyHigh: 3804.2, numpyWins: 0, torchMedian: 11090.5, torchLow: 11029.0, torchHigh: 11501.5, torchWins: 0 },
 ]
 
 export const choiceRepeatComparisons: {
