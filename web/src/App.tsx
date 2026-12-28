@@ -230,8 +230,8 @@ function App() {
             The MLP baseline is {BASELINE_ACCURACY} and its floor is {FLOOR}.
             MLP throughput is examples per second on one CPU thread in NumPy.
           </p>
-          <p className="section-kicker">MLP choice</p>
           <div className="choice">
+            <p className="section-kicker">MLP choice</p>
             <strong>{CHOSEN}</strong>
             <div className="metrics">
               <div className="metric">
@@ -248,18 +248,16 @@ function App() {
               </div>
             </div>
           </div>
-          <p className="section-kicker" style={{ marginTop: '1.5rem' }}>
-            Transformer result
-          </p>
-          <p className="section-copy">
-            The transformer floor is {TRANSFORMER_FLOOR}. Over{' '}
-            {CHOICE_REPEAT_ROUNDS} balanced rounds, the combined head-and-FFN
-            prune was the fastest candidate in every round on both runtimes.
-            Its float and INT8 versions differ by less than 0.1%, so the
-            repeat run does not name one of them as the choice.
-          </p>
           <div className="choice" id="choice-repeat-summary">
+            <p className="section-kicker">Transformer result</p>
             <strong>{TRANSFORMER_LONGER_CHOSEN}</strong>
+            <p className="section-copy" style={{ margin: 0 }}>
+              The transformer floor is {TRANSFORMER_FLOOR}. Over{' '}
+              {CHOICE_REPEAT_ROUNDS} balanced rounds, the combined head-and-FFN
+              prune was the fastest candidate in every round on both runtimes.
+              Its float and INT8 versions differ by less than 0.1%, so the
+              repeat run does not name one of them as the choice.
+            </p>
             <p className="section-copy" style={{ margin: 0 }}>
               This row is the only candidate in the top group on both
               runtimes. Its INT8 version, {TRANSFORMER_SYNTHESIS_CHOICE}, was

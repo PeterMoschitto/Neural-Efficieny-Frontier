@@ -207,6 +207,10 @@ section:nth-of-type(3) {
   margin-top: 1.8rem;
 }
 
+.choice .section-kicker {
+  margin: 0;
+}
+
 .choice strong {
   font-family: var(--display);
   font-size: clamp(1.5rem, 3vw, 2rem);
