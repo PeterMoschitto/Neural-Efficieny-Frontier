@@ -29,6 +29,9 @@ import {
   int8RecoveredCombinationRuntimeRows,
   int8FactoredRows,
   int8FactoredRuntimeRows,
+  choiceRepeatComparisons,
+  choiceRepeatRows,
+  CHOICE_REPEAT_ROUNDS,
   choiceSynthesisRows,
   int8RecoveredSingleSiteRows,
   int8RecoveredSingleSiteRuntimeRows,
@@ -80,6 +83,107 @@ type Tab = 'frontier' | 'layers' | 'runtime' | 'gpu' | 'transformer' | 'transfor
 
 function formatThroughput(value: number) {
   return value.toLocaleString('en-US', { maximumFractionDigits: 1 })
+}
+
+function formatPercent(value: number) {
+  return `${value > 0 ? '+' : ''}${value.toFixed(2)}%`
+}
+
+function ChoiceRepeat() {
+  return (
+    <div id="choice-repeat">
+      <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+        A repeat run timed the same seven rows over {CHOICE_REPEAT_ROUNDS}{' '}
+        rounds in a balanced order. The combined head-and-FFN prune stays
+        ahead of every other candidate on both runtimes. Its float and INT8
+        versions differ by less than 0.1%, so this run does not confirm a
+        single choice.
+      </p>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Conversion</th>
+              <th className="num">Test accuracy</th>
+              <th className="num">NumPy median ex/s</th>
+              <th className="num">NumPy range</th>
+              <th className="num">NumPy rounds fastest</th>
+              <th className="num">PyTorch median ex/s</th>
+              <th className="num">PyTorch range</th>
+              <th className="num">PyTorch rounds fastest</th>
+            </tr>
+          </thead>
+          <tbody>
+            {choiceRepeatRows.map((row) => (
+              <tr
+                key={row.name}
+                className={
+                  row.numpyWins > 0 || row.torchWins > 0 ? 'chosen' : undefined
+                }
+              >
+                <td>{row.name}</td>
+                <td className="num">{row.accuracy.toFixed(4)}</td>
+                <td className="num">{formatThroughput(row.numpyMedian)}</td>
+                <td className="num">
+                  {formatThroughput(row.numpyLow)} to {formatThroughput(row.numpyHigh)}
+                </td>
+                <td className="num">
+                  {row.numpyWins} of {CHOICE_REPEAT_ROUNDS}
+                </td>
+                <td className="num">{formatThroughput(row.torchMedian)}</td>
+                <td className="num">
+                  {formatThroughput(row.torchLow)} to {formatThroughput(row.torchHigh)}
+                </td>
+                <td className="num">
+                  {row.torchWins} of {CHOICE_REPEAT_ROUNDS}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {choiceRepeatComparisons.map((group) => (
+        <div key={group.runtime}>
+          <p className="section-copy" style={{ margin: '1.5rem 0 1rem' }}>
+            {group.runtime} leader by median: {group.leader}. Differences
+            compare the leader with each row in the same round. The interval
+            is a 95% bootstrap interval.
+          </p>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{group.runtime} leader against</th>
+                  <th className="num">Median difference</th>
+                  <th className="num">95% interval</th>
+                  <th className="num">Rounds leader faster</th>
+                  <th>Verdict</th>
+                </tr>
+              </thead>
+              <tbody>
+                {group.rows.map((row) => (
+                  <tr
+                    key={row.name}
+                    className={row.distinguished ? undefined : 'chosen'}
+                  >
+                    <td>{row.name}</td>
+                    <td className="num">{formatPercent(row.difference)}</td>
+                    <td className="num">
+                      {formatPercent(row.low)} to {formatPercent(row.high)}
+                    </td>
+                    <td className="num">
+                      {row.wins} of {CHOICE_REPEAT_ROUNDS}
+                    </td>
+                    <td>{row.distinguished ? 'Leader faster' : 'Not distinguished'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
 }
 
 function App() {
@@ -149,11 +253,12 @@ function App() {
             </div>
           </div>
           <p className="section-kicker" style={{ marginTop: '1.5rem' }}>
-            Transformer choice
+            Transformer choice, single run
           </p>
           <p className="section-copy">
             Baseline test accuracy is {TRANSFORMER_BASELINE}. The floor stays
-            at {TRANSFORMER_FLOOR}. Both runtimes choose the same row. The
+            at {TRANSFORMER_FLOOR}. In the single synthesis run both runtimes
+            choose the same row. The
             published 400-step transformer table still chooses{' '}
             {TRANSFORMER_CHOSEN}.
           </p>
@@ -173,6 +278,39 @@ function App() {
                 <b>12,970.5 /s</b>
               </div>
             </div>
+          </div>
+          <p className="section-kicker" style={{ marginTop: '1.5rem' }}>
+            Transformer choice, repeated timing
+          </p>
+          <p className="section-copy">
+            Over {CHOICE_REPEAT_ROUNDS} rounds in a balanced order, the
+            combined head-and-FFN prune stays ahead of every other candidate.
+            Its float and INT8 versions differ by less than 0.1% on both
+            runtimes. The repeat run does not confirm a single choice.
+          </p>
+          <div className="choice" id="choice-repeat-summary">
+            <strong>No single confirmed choice</strong>
+            <p className="section-copy" style={{ margin: 0 }}>
+              {TRANSFORMER_LONGER_CHOSEN} is the only row in both top groups.
+            </p>
+            <div className="metrics">
+              <div className="metric">
+                <span>NumPy top group</span>
+                <b>Float and INT8</b>
+              </div>
+              <div className="metric">
+                <span>PyTorch top group</span>
+                <b>Float</b>
+              </div>
+              <div className="metric">
+                <span>INT8 against float</span>
+                <b>+0.06% / -0.07%</b>
+              </div>
+            </div>
+            <p className="section-copy" style={{ margin: '0 0 1rem' }}>
+              The INT8 difference is NumPy, then PyTorch. The full tables are
+              in the Transformer PyTorch tab.
+            </p>
           </div>
 
           <div className="plot-panel">
@@ -1642,7 +1780,8 @@ function App() {
                 </tbody>
               </table>
               </div>
-              <div className="gpu-status" id="transformer-gpu">
+              <ChoiceRepeat />
+              <div className="gpu-status" id="transformer-gpu" style={{ marginTop: '1.5rem' }}>
                 <p>
                   The transformer GPU protocol times the same published
                   transformer grid with CUDA events, peak allocated VRAM, and
@@ -1984,7 +2123,7 @@ function App() {
               </p>
             </article>
             <article className="finding">
-              <h3>The transformer choice is the combined INT8 row</h3>
+              <h3>The single synthesis run chose the combined INT8 row</h3>
               <p>
                 One run timed the published transformer choice and the later
                 rows that already beat it on both kernels. Both runtimes
@@ -1992,6 +2131,16 @@ function App() {
                 3,844.0/s on NumPy and 12,970.5/s on PyTorch. The floor is
                 0.8657. The published transformer table keeps its 400-step
                 choice, {TRANSFORMER_CHOSEN}.
+              </p>
+            </article>
+            <article className="finding">
+              <h3>INT8 changes the combined row's speed by less than 0.1%</h3>
+              <p>
+                Over {CHOICE_REPEAT_ROUNDS} rounds in a balanced order,{' '}
+                {TRANSFORMER_LONGER_CHOSEN} and its INT8 version took every
+                fastest-round win. The INT8 version was 0.06% faster on NumPy
+                and 0.07% slower on PyTorch. The leader was 2.12% ahead of{' '}
+                {TRANSFORMER_CHOSEN} on NumPy and 15.16% ahead on PyTorch.
               </p>
             </article>
             <article className="finding">

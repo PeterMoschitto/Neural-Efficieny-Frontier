@@ -65,4 +65,4 @@ New conversions, new recovery budgets, scaled INT8, other batch sizes, other thr
 
 ## Handoff
 
-Status: pinned. The run has not been executed.
+Status: executed. Measured results are in `docs/report/transformer-choice-repeat.md`. Accuracies matched the published table. The NumPy top group is `int8 of head prune 1 + ffn prune 30% + recover 800` and `head prune 1 + ffn prune 30% + recover 800`, 0.06% apart with an interval of -0.02% to +0.14%. The PyTorch top group is `head prune 1 + ffn prune 30% + recover 800` alone, 0.07% ahead of its INT8 version with an interval of +0.02% to +0.23%. The note does not confirm a single transformer choice. The float combined row is the only row in both top groups. Decisions in this file were not changed after those timings.

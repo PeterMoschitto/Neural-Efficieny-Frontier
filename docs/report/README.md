@@ -78,4 +78,6 @@ A fresh run also writes `experiments/runs/frontier/`, which is gitignored. The c
 
 [Transformer choice synthesis](transformer-choice-synthesis.md) times the published transformer choice and the later rows that already beat it on both kernels, in one process. Both runtimes choose `int8 of head prune 1 + ffn prune 30% + recover 800`. Its specification is [docs/specs/transformer-choice-synthesis.md](../specs/transformer-choice-synthesis.md). The published transformer table is unchanged.
 
+[Transformer choice repeat timing](transformer-choice-repeat.md) times those seven rows over 14 rounds in a balanced order. The combined head-and-FFN prune stays ahead of the other candidates, and its INT8 and float versions differ by less than 0.1%. Its specification is [docs/specs/transformer-choice-repeat.md](../specs/transformer-choice-repeat.md).
+
 [Transformer choice synthesis on a CUDA device](transformer-choice-synthesis-gpu.md) times those seven rows on a CUDA device when one is present. On a host without CUDA it is a status note, not a timing table. Its specification is [docs/specs/transformer-choice-synthesis-gpu.md](../specs/transformer-choice-synthesis-gpu.md).

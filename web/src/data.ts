@@ -411,6 +411,71 @@ export const choiceSynthesisRows: RuntimeRow[] = [
   { name: 'int8 of ffn low-rank 0.25 of ffn prune 30% + recover + recover 800', accuracy: 0.8678, flops: 1698816, bytes: 393200, numpyThroughput: 3760.6, torchThroughput: 11532.6 },
 ]
 
+export const CHOICE_REPEAT_ROUNDS = 14
+
+export type RepeatRow = {
+  name: string
+  accuracy: number
+  numpyMedian: number
+  numpyLow: number
+  numpyHigh: number
+  numpyWins: number
+  torchMedian: number
+  torchLow: number
+  torchHigh: number
+  torchWins: number
+}
+
+export type RepeatComparison = {
+  name: string
+  difference: number
+  low: number
+  high: number
+  wins: number
+  distinguished: boolean
+}
+
+export const choiceRepeatRows: RepeatRow[] = [
+  { name: 'baseline', accuracy: 0.8744, numpyMedian: 2880.4, numpyLow: 2869.8, numpyHigh: 2909.1, numpyWins: 0, torchMedian: 9398.7, torchLow: 9184.7, torchHigh: 9751.0, torchWins: 0 },
+  { name: 'ffn prune 30% + recover', accuracy: 0.8688, numpyMedian: 3761.7, numpyLow: 3628.3, numpyHigh: 3798.2, numpyWins: 0, torchMedian: 10777.6, torchLow: 8710.6, torchHigh: 11163.5, torchWins: 0 },
+  { name: 'int8 of ffn prune 30% + recover', accuracy: 0.8691, numpyMedian: 3758.9, numpyLow: 3739.4, numpyHigh: 3794.0, numpyWins: 0, torchMedian: 10761.3, torchLow: 10712.5, torchHigh: 11148.0, torchWins: 0 },
+  { name: 'head prune 1 + ffn prune 30% + recover 800', accuracy: 0.8678, numpyMedian: 3842.3, numpyLow: 3834.8, numpyHigh: 3866.6, numpyWins: 4, torchMedian: 12601.8, torchLow: 12344.3, torchHigh: 12923.5, torchWins: 11 },
+  { name: 'int8 of head prune 1 + ffn prune 30% + recover 800', accuracy: 0.8685, numpyMedian: 3850.5, numpyLow: 3834.8, numpyHigh: 3871.6, numpyWins: 10, torchMedian: 12457.6, torchLow: 12354.0, torchHigh: 12824.3, torchWins: 3 },
+  { name: 'ffn low-rank 0.25 of ffn prune 30% + recover + recover 800', accuracy: 0.8683, numpyMedian: 3769.9, numpyLow: 3698.2, numpyHigh: 3806.6, numpyWins: 0, torchMedian: 11056.8, torchLow: 11004.6, torchHigh: 11504.7, torchWins: 0 },
+  { name: 'int8 of ffn low-rank 0.25 of ffn prune 30% + recover + recover 800', accuracy: 0.8678, numpyMedian: 3766.6, numpyLow: 3746.0, numpyHigh: 3804.2, numpyWins: 0, torchMedian: 11090.5, torchLow: 11029.0, torchHigh: 11501.5, torchWins: 0 },
+]
+
+export const choiceRepeatComparisons: {
+  runtime: string
+  leader: string
+  rows: RepeatComparison[]
+}[] = [
+  {
+    runtime: 'NumPy',
+    leader: 'int8 of head prune 1 + ffn prune 30% + recover 800',
+    rows: [
+      { name: 'head prune 1 + ffn prune 30% + recover 800', difference: 0.06, low: -0.02, high: 0.14, wins: 10, distinguished: false },
+      { name: 'ffn low-rank 0.25 of ffn prune 30% + recover + recover 800', difference: 1.86, low: 1.69, high: 1.99, wins: 14, distinguished: true },
+      { name: 'int8 of ffn low-rank 0.25 of ffn prune 30% + recover + recover 800', difference: 1.95, low: 1.78, high: 2.04, wins: 14, distinguished: true },
+      { name: 'ffn prune 30% + recover', difference: 2.12, low: 1.98, high: 2.28, wins: 14, distinguished: true },
+      { name: 'int8 of ffn prune 30% + recover', difference: 2.11, low: 2.01, high: 2.23, wins: 14, distinguished: true },
+      { name: 'baseline', difference: 33.28, low: 33.14, high: 33.39, wins: 14, distinguished: true },
+    ],
+  },
+  {
+    runtime: 'PyTorch',
+    leader: 'head prune 1 + ffn prune 30% + recover 800',
+    rows: [
+      { name: 'int8 of head prune 1 + ffn prune 30% + recover 800', difference: 0.07, low: 0.02, high: 0.23, wins: 11, distinguished: true },
+      { name: 'int8 of ffn low-rank 0.25 of ffn prune 30% + recover + recover 800', difference: 11.96, low: 11.65, high: 12.11, wins: 14, distinguished: true },
+      { name: 'ffn low-rank 0.25 of ffn prune 30% + recover + recover 800', difference: 12.05, low: 11.88, high: 12.22, wins: 14, distinguished: true },
+      { name: 'ffn prune 30% + recover', difference: 15.16, low: 15.09, high: 16.39, wins: 14, distinguished: true },
+      { name: 'int8 of ffn prune 30% + recover', difference: 15.24, low: 15.12, high: 15.52, wins: 14, distinguished: true },
+      { name: 'baseline', difference: 32.20, low: 32.05, high: 32.30, wins: 14, distinguished: true },
+    ],
+  },
+]
+
 export const lowrankChoiceRows: LongerRecoveryRow[] = [
   { name: 'baseline', accuracy: 0.8744, flops: 2477824, bytes: 576592, p50Ms: 23.271, throughput: 2744.3 },
   { name: 'ffn prune 30% + recover', accuracy: 0.8688, flops: 2147072, bytes: 498160, p50Ms: 20.138, throughput: 3164.8, chosen: true },

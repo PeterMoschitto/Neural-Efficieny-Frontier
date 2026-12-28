@@ -253,7 +253,7 @@ def conclusion(results: list[RuntimeResult]) -> str:
 
 
 def _percent(ratio: float) -> str:
-    return f"{(ratio - 1.0) * 100:+.1f}%"
+    return f"{(ratio - 1.0) * 100:+.2f}%"
 
 
 def _interval(comparison: Comparison) -> str:
