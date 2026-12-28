@@ -6,6 +6,8 @@ The question for version 1 is narrow. Given one multilayer perceptron trained on
 
 The same protocol on a tiny patch transformer has a separate choice. The synthesis run times the published 400-step choice and the later rows that already beat it on both NumPy and PyTorch. Both runtimes choose `int8 of head prune 1 + ffn prune 30% + recover 800`, test accuracy 0.8685, at 3844.0 examples per second on NumPy and 12970.5 on PyTorch. The floor is 0.8657. The published transformer table keeps its 400-step choice, `ffn prune 30% + recover`. The plan is [docs/plan.md](docs/plan.md). The measured note is [docs/report/transformer-choice-synthesis.md](docs/report/transformer-choice-synthesis.md).
 
+A repeat run timed those seven rows over 14 rounds in a balanced order. The combined head-and-FFN prune stayed ahead of every other candidate on both runtimes: its leader was 2.12% faster than `ffn prune 30% + recover` on NumPy and 15.16% faster on PyTorch. The INT8 and float versions of that row differed by less than 0.1%. NumPy could not distinguish them, and PyTorch measured the float version 0.07% faster. The repeat run therefore does not confirm a single transformer choice. `head prune 1 + ffn prune 30% + recover 800` is the only row in both top groups. The measured note is [docs/report/transformer-choice-repeat.md](docs/report/transformer-choice-repeat.md).
+
 Three results stay labeled separately:
 
 - **Theoretical efficiency** is parameter count, stored bytes, and the FLOPs of the matrix multiplies.
@@ -355,6 +357,15 @@ python -m nef.transformer.choice_synthesis --quality-floor 0.99 --publish docs/r
 ```
 
 This rebuilds the published transformer choice and the later rows that already cleared the floor and already beat that choice on both kernels. Each row is timed under NumPy, then PyTorch. Accuracy must match within 1e-12, and the NumPy accuracies must match the published notes. The measured note is [docs/report/transformer-choice-synthesis.md](docs/report/transformer-choice-synthesis.md). Spec: [docs/specs/transformer-choice-synthesis.md](docs/specs/transformer-choice-synthesis.md). The published transformer table is unchanged.
+
+## Repeat the timing of the transformer choice candidates
+
+```bash
+pip install -e ".[parity]"
+python -m nef.transformer.choice_repeat --quality-floor 0.99 --publish docs/report
+```
+
+This rebuilds the seven synthesis rows once and times them over 14 rounds under NumPy and PyTorch. A Williams balanced order gives each row every position equally often and balances which row follows which. Differences are paired within a round and reported with a 95% bootstrap interval. The measured note is [docs/report/transformer-choice-repeat.md](docs/report/transformer-choice-repeat.md). Spec: [docs/specs/transformer-choice-repeat.md](docs/specs/transformer-choice-repeat.md). The synthesis note is unchanged.
 
 ## Time the transformer choice candidates on a CUDA device
 
