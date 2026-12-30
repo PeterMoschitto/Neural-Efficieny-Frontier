@@ -1,5 +1,7 @@
 # Neural Efficiency Frontier
 
+**[Open the live dashboard](https://petermoschitto.github.io/Neural-Efficieny-Frontier/)**
+
 This lab trains two small Fashion-MNIST networks from scratch, freezes them, converts copies of each one, and times the copies. A conversion is eligible only when it keeps at least 99% of that network's own test accuracy. Among the eligible conversions, the choice is the fastest one that was actually measured. A smaller matrix is not treated as a faster program.
 
 ## Results
