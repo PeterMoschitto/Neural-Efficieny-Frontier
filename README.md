@@ -40,6 +40,7 @@ The combined prune, in either its float or INT8 form, was the fastest row in all
 - **The two CPU kernels can disagree.** Several transformer conversions looked faster in NumPy and did not stay faster under PyTorch. Each dual-kernel note records both timings.
 - **Recovery changes the answer.** Low-rank factorization of the MLP cuts more FLOPs and misses the floor even after 400 recovery steps. On the transformer, a 30% FFN prune misses the floor before recovery and clears it after 400 steps.
 - **GPU numbers are not measured yet.** The CUDA protocols are implemented. The machine that built this repository has no CUDA device, so the published GPU notes are status notes with no invented timings.
+- **Each model was trained once.** The transformer row clears its floor by about 21 of the 10,000 test images, and the MLP choice clears its floor by about 80. Another training seed could change which conversions qualify.
 
 ## How a measurement works
 
@@ -104,3 +105,7 @@ docs/report/         measured notes
 docs/specs/          specifications pinned before each run
 experiments/runs/    gitignored outputs
 ```
+
+## License
+
+[MIT](LICENSE)
