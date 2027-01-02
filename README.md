@@ -1,5 +1,7 @@
 # Neural Efficiency Frontier
 
+**[Open the live dashboard](https://petermoschitto.github.io/Neural-Efficieny-Frontier/)**
+
 This lab trains two small Fashion-MNIST networks from scratch, freezes them, converts copies of each one, and times the copies. A conversion is eligible only when it keeps at least 99% of that network's own test accuracy. Among the eligible conversions, the choice is the fastest one that was actually measured. A smaller matrix is not treated as a faster program.
 
 ## Results
@@ -40,6 +42,7 @@ The combined prune, in either its float or INT8 form, was the fastest row in all
 - **The two CPU kernels can disagree.** Several transformer conversions looked faster in NumPy and did not stay faster under PyTorch. Each dual-kernel note records both timings.
 - **Recovery changes the answer.** Low-rank factorization of the MLP cuts more FLOPs and misses the floor even after 400 recovery steps. On the transformer, a 30% FFN prune misses the floor before recovery and clears it after 400 steps.
 - **GPU numbers are not measured yet.** The CUDA protocols are implemented. The machine that built this repository has no CUDA device, so the published GPU notes are status notes with no invented timings.
+- **Each model was trained once.** The transformer row clears its floor by about 21 of the 10,000 test images, and the MLP choice clears its floor by about 80. Another training seed could change which conversions qualify.
 
 ## How a measurement works
 
@@ -104,3 +107,7 @@ docs/report/         measured notes
 docs/specs/          specifications pinned before each run
 experiments/runs/    gitignored outputs
 ```
+
+## License
+
+[MIT](LICENSE)

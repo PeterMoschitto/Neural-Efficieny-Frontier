@@ -214,8 +214,18 @@ function App() {
             <a className="cta" href="#results">
               See the measured choice
             </a>
-            <a className="cta-ghost" href="#compare">
+            <a
+              className="cta-ghost"
+              href="#compare"
+              onClick={() => setTab('runtime')}
+            >
               Compare runtimes
+            </a>
+            <a
+              className="cta-ghost"
+              href="https://github.com/PeterMoschitto/Neural-Efficieny-Frontier"
+            >
+              View the code
             </a>
           </div>
         </div>
@@ -341,13 +351,13 @@ function App() {
           </div>
         </section>
 
-        <section>
+        <section id="compare">
           <p className="section-kicker">Measured tables</p>
           <h2 className="section-title">One protocol, three questions</h2>
           <p className="section-copy">
             Theoretical counts, measured speed, and quality stay labeled
             separately. Browse the version-1 frontier, the one-layer tolerance
-            table,             the NumPy versus PyTorch checks, the GPU protocol status,
+            table, the NumPy versus PyTorch checks, the GPU protocol status,
             the patch transformer frontier, and one-site transformer sensitivity.
           </p>
           <div className="tabs" role="tablist" aria-label="Result tables">
@@ -435,7 +445,7 @@ function App() {
           )}
 
           {tab === 'runtime' && (
-            <div className="table-wrap" id="compare">
+            <div className="table-wrap">
               <table>
                 <thead>
                   <tr>

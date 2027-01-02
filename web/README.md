@@ -9,3 +9,5 @@ npm run dev
 ```
 
 The page serves at `http://127.0.0.1:4317`. The numbers are taken from the notes in `docs/report/`.
+
+The public copy is at https://petermoschitto.github.io/Neural-Efficieny-Frontier/. `.github/workflows/pages.yml` rebuilds it when a change under `web/` reaches `main`.

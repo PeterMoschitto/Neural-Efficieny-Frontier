@@ -16,6 +16,8 @@ Pull requests run `.github/workflows/ci.yml` as separate checks:
 - **python 3.11 / 3.12** — install extras, import smoke (including `python -m nef.gpu --probe`), then `pytest`
 - **web** — `npm ci`, `oxlint`, and the production Vite build (includes TypeScript)
 
+After a merge to `main` that changes `web/`, `.github/workflows/pages.yml` publishes the review app to GitHub Pages. The repository's Pages source must be set to GitHub Actions.
+
 Full Fashion-MNIST training and frontier timing stay local or manual. Wait for the CI checks before merging.
 
 ## Local checks
